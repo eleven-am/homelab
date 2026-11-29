@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: browserless
-          image: ghcr.io/browserless/chromium:v2.57.0
+          image: ghcr.io/browserless/chromium:v2.63.1@sha256:a79e03601b98ca7dc69bb518e7ffec9bbc7e368cde9b28d793a0c81e3193c0bb
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

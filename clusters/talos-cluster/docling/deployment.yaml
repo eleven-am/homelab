@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: docling
-          image: ghcr.io/docling-project/docling-serve-cpu:v1.36.0@sha256:225c8586e20d5d0fc6811a9e0e044fa602bcc4393f00389009bad42d6787b58f
+          image: ghcr.io/docling-project/docling-serve-cpu:v1.38.2@sha256:7a480a1604fa3b42efeddc7db9527690d9f9bc903226136013e2bfe6b1a4dfb0
           imagePullPolicy: IfNotPresent
           resources:
             requests:

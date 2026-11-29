@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: db-init
-          image: postgres:16-alpine
+          image: postgres:16-alpine@sha256:97ff59a4e30e08d1c11bdcd9455e7832368c0572b576c9092cde2df4ae5552a3
           command:
             - sh
             - -c
@@ -57,7 +57,7 @@ spec:
                   key: USESEND_DB_PASSWORD
       containers:
         - name: usesend
-          image: usesend/usesend:v1.9.8@sha256:2b2939e10d0861c336cede3de04d5dbcdb28b4eceda249ff57b4d2773259fff0
+          image: usesend/usesend:v1.10.3@sha256:fd10e62605429073eb2b15c4fc243407da5d243c2a3a2525700c896d69aaf0f6
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
