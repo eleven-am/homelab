@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-library
+  namespace: image-library
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: image-library
+  template:
+    metadata:
+      labels:
+        app: image-library
+    spec:
+      terminationGracePeriodSeconds: 30
+      imagePullSecrets:
+        - name: zot-pull-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: image-library
+          image: zot.maix.ovh/image-library@sha256:0bdbca00959325ae0591252c9ed918a66384a67f8d63ceb3b0d1f623f3db07ef
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: HTTP_ADDRESS
+              value: ":8080"
+            - name: STATIC_DIRECTORY
+              value: /app/web
+            - name: AUTHENTIK_IDENTITY_HEADER
+              value: X-Authentik-Uid
+            - name: ALLOW_INSECURE_LOCAL_AUTH
+              value: "false"
+            - name: GOLEM_DATABASE_DSN
+              value: /data/library.sqlite
+          envFrom:
+            - secretRef:
+                name: image-library-s3
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 1Gi
+            limits:
+              memory: 2Gi
+              ephemeral-storage: 26Gi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 6
+            failureThreshold: 3
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: image-library-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 25Gi
