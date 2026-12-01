@@ -57,7 +57,7 @@ spec:
                   key: USESEND_DB_PASSWORD
       containers:
         - name: usesend
-          image: usesend/usesend:v1.10.3@sha256:fd10e62605429073eb2b15c4fc243407da5d243c2a3a2525700c896d69aaf0f6
+          image: usesend/usesend:v1.10.4@sha256:ae78d9dcc9e73645b406ec3256967956498c346e42ce7221ba4c1f92aee09071
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
