@@ -46,6 +46,13 @@ spec:
         - protocol: TCP
           port: 5001
     - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: usesend
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
         - ipBlock:
             cidr: 0.0.0.0/0
             except:
