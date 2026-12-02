@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: image-library
-          image: zot.maix.ovh/image-library:0.1.8@sha256:3d7b2af6b3e0dc6941c36d5cf2311c90a1dcd3c486ea2b383ceb7ce3d0a4330b
+          image: zot.maix.ovh/image-library:0.1.8@sha256:d9cca6f795d8a9009137466f2369b1d274a9240202dab01a5fb461dca584194a
           ports:
             - name: http
               containerPort: 8080
