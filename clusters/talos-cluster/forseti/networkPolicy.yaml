@@ -53,6 +53,13 @@ spec:
         - protocol: TCP
           port: 3000
     - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: minio
+      ports:
+        - protocol: TCP
+          port: 9000
+    - to:
         - ipBlock:
             cidr: 0.0.0.0/0
             except:
