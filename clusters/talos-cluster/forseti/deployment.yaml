@@ -87,7 +87,7 @@ spec:
             - name: FORSETI_CLIENT_IP_HEADER
               value: "CF-Connecting-IP"
             - name: PROVIDER_EGRESS_ALLOWLIST
-              value: http://searxng.searxng.svc.cluster.local:8080,http://litellm-service.litellm.svc.cluster.local:4000,http://docling.docling.svc.cluster.local,http://usesend.usesend.svc.cluster.local
+              value: http://searxng.searxng.svc.cluster.local:8080,http://litellm-service.litellm.svc.cluster.local:4000,http://docling.docling.svc.cluster.local,http://usesend.usesend.svc.cluster.local,http://minio-service.minio.svc.cluster.local:9000
             - name: BETTER_AUTH_SECRET
               valueFrom:
                 secretKeyRef:
