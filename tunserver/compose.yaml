@@ -40,7 +40,7 @@ services:
   # Headscale - Self-hosted Tailscale server
   headscale:
     container_name: headscale
-    image: headscale/headscale:0.29.1@sha256:8453e47ea6bf69cd2c550d230ad23f4cf9d0e7daa31c652da3cbb88dca059c62
+    image: headscale/headscale:0.29.8@sha256:f549a444481d7ab0ad8b506a7ee43cadb00001a20fbaec34b56f8ccb136735e0
     restart: unless-stopped
     ports:
       - "3478:3478/udp"
