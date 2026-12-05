@@ -11,21 +11,25 @@
     "group:hephaestus": ["thebes@maix.ovh", "routers@maix.ovh"],
 
     // Hermes group - messenger god of travel and transitions (exit nodes)
-    "group:hermes": ["thebes@maix.ovh"]
+    "group:hermes": ["thebes@maix.ovh"],
+
+    // Ron (brother), Authentik user star destroyer, referenced by provider id
+    "group:ron": ["https://auth.maix.ovh/application/o/headscale/19122d4758b8fd684526306a5c00ba4f24ecd89e3a8434b9b30ab01f8cd6e096@"]
   },
 
   // Tags mark devices by role rather than by owner. Tailscale SSH only permits
   // a user to reach their own devices or a tagged device, so a workstation
   // owned by another user must be tagged to be reachable over Tailscale SSH.
   "tagOwners": {
-    "tag:workstation": ["group:olympus"]
+    "tag:workstation": ["group:olympus"],
+    "tag:ron-lxc": ["group:olympus"]
   },
 
   // Named hosts for easier reference in rules
   "hosts": {
     // Development services
     "redis": "172.198.1.3",
-    "cilium": "172.198.1.9",
+    "envoy-gateway": "172.198.1.10",
     "postgres": "172.198.1.1",
     "nfs": "192.168.101.100",
     "vault": "192.168.101.20",
@@ -40,6 +44,18 @@
 
   // Access control rules - processed in order
   "acls": [
+    {
+      // Ron may reach only his own box, SSH only
+      "action": "accept",
+      "src": ["group:ron"],
+      "dst": ["tag:ron-lxc:22"]
+    },
+    {
+      // Ron may use the Envoy gateway (horus apps), HTTPS only
+      "action": "accept",
+      "src": ["group:ron"],
+      "dst": ["envoy-gateway:443"]
+    },
     {
       "action": "accept",
       "src": ["group:olympus"],
@@ -56,7 +72,7 @@
     {
       // Everyone can travel through Hermes (for VPN routing)
       "action": "accept",
-      "src": ["*"],  // All users
+      "src": ["group:olympus", "group:hephaestus"],  // Known infrastructure and owner only (narrowed 2026-12-05)
       "dst": ["group:hermes:*"]  // All ports on exit nodes
     },
 
@@ -67,7 +83,7 @@
       "dst": [
         "redis:6379",    // Redis default port
         "postgres:5432", // PostgreSQL default port
-        "cilium:443"     // HTTPS for Cilium gateway
+        "envoy-gateway:443"  // HTTPS for the Envoy gateway (horus apps)
       ]
     },
 
@@ -90,6 +106,12 @@
   // authorisation are granted independently, and both are required.
   "ssh": [
     {
+      "action": "accept",
+      "src": ["group:ron"],
+      "dst": ["tag:ron-lxc"],
+      "users": ["ron"]
+    },
+    {
       // Olympus may SSH to tagged workstations as root, re-authenticating
       // against the identity provider every 12 hours.
       "action": "check",
@@ -100,4 +122,3 @@
     }
   ]
 }
-
