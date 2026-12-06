@@ -4,7 +4,7 @@ metadata:
   name: hermes
   namespace: hermes
 spec:
-  replicas: 1
+  replicas: 0
   strategy:
     type: Recreate
   selector:
@@ -17,41 +17,132 @@ spec:
     spec:
       imagePullSecrets:
         - name: zot-pull-secret
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: keyset
+          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              install -m 0600 /run/keyset-source/keyset.json /run/secrets/hermes/keyset.json
+              stat -c 'keyset %u:%g %a' /run/secrets/hermes/keyset.json
+              sha256sum /run/secrets/hermes/keyset.json | cut -c1-16
+          securityContext: &hardened
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: keyset-source
+              mountPath: /run/keyset-source
+              readOnly: true
+            - name: runtime-keyset
+              mountPath: /run/secrets/hermes
+        - name: migrate
+          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
+          securityContext: *hardened
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 6Gi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/hermes
+            - name: tmp
+              mountPath: /tmp
+        - name: doctor
+          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              cp -R /workspace/. /doctor-workspace/
+              cd /doctor-workspace
+              /usr/local/bin/golem doctor --schema ./schema --provider sqlite --sqlite-profile network-wal --dsn file:/var/lib/hermes/hermes.db
+          securityContext: *hardened
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 6Gi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/hermes
+            - name: doctor-workspace
+              mountPath: /doctor-workspace
+            - name: tmp
+              mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:v0.1.1
-          imagePullPolicy: Always
+          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          command: ["/usr/local/bin/hermes", "serve"]
+          env:
+            - name: HERMES_DATA_DIR
+              value: /var/lib/hermes
+            - name: HERMES_KEYSET_FILE
+              value: /run/secrets/hermes/keyset.json
+            - name: HERMES_LISTEN
+              value: "0.0.0.0:8080"
+            - name: HERMES_LOG_LEVEL
+              value: INFO
+            - name: HERMES_SQLITE_PROFILE
+              value: network-wal
           ports:
             - name: http
-              containerPort: 8081
-          env:
-            - name: HERMES_PORT
-              value: "8081"
-            - name: HERMES_DB_PATH
-              value: /data/hermes.db
-          volumeMounts:
-            - name: database
-              mountPath: /data
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi
-          livenessProbe:
+              containerPort: 8080
+          startupProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: http
-            initialDelaySeconds: 10
-            periodSeconds: 10
+            periodSeconds: 5
+            failureThreshold: 120
           readinessProbe:
             httpGet:
-              path: /health
+              path: /health/ready
               port: http
-            initialDelaySeconds: 5
-            periodSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          securityContext: *hardened
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 4Gi}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/hermes
+            - name: runtime-keyset
+              mountPath: /run/secrets/hermes
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
-        - name: database
+        - name: data
           persistentVolumeClaim:
-            claimName: hermes-db
+            claimName: hermes-v2-data
+        - name: keyset-source
+          secret:
+            secretName: hermes-keyset
+            defaultMode: 0440
+            items:
+              - key: keyset.json
+                path: keyset.json
+        - name: runtime-keyset
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: doctor-workspace
+          emptyDir:
+            sizeLimit: 2Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 3Gi

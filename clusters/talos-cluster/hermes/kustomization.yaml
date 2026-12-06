@@ -3,6 +3,9 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc.yaml
+  - pvc-v2.yaml
+  - infisical-secret.yaml
+  - networkPolicy.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml
