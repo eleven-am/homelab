@@ -21,3 +21,12 @@ spec:
   sourceRef:
     kind: GitRepository
     name: talos-operator
+  patches:
+    - target:
+        kind: Deployment
+        name: talos-operator
+      patch: |
+        - op: add
+          path: /spec/template/spec/imagePullSecrets
+          value:
+            - name: zot-pull-secret
