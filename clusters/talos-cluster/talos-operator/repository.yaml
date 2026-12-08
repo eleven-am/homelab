@@ -6,8 +6,6 @@ metadata:
 spec:
   interval: 30m
   url: https://github.com/eleven-am/talos.git
-  secretRef:
-    name: flux-system
   ref:
     tag: v0.1.0
 ---
