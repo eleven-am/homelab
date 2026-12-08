@@ -4,3 +4,4 @@ resources:
   - namespace.yaml
   - infisical-secret.yaml
   - repository.yaml
+  - email.yaml

@@ -1,0 +1,9 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: frames
+  namespace: frames
+spec:
+  domain: frames.maix.ovh
+  from: "Frames <hello@frames.maix.ovh>"
+  deletionPolicy: Retain

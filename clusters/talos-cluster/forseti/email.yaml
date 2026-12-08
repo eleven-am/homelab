@@ -1,0 +1,9 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: forseti
+  namespace: forseti
+spec:
+  domain: forseti.maix.ovh
+  from: "Forseti <noreply@forseti.maix.ovh>"
+  deletionPolicy: Retain

@@ -1,0 +1,9 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: sampo
+  namespace: sampo
+spec:
+  domain: sampo.maix.ovh
+  from: "Sampo <sampo@sampo.maix.ovh>"
+  deletionPolicy: Retain

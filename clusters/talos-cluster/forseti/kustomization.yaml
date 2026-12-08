@@ -7,3 +7,4 @@ resources:
   - networkPolicy.yaml
   - service.yaml
   - httpRoute.yaml
+  - email.yaml

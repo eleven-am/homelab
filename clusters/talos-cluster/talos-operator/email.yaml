@@ -1,0 +1,19 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: claude
+  namespace: talos-system
+spec:
+  domain: claude.maix.ovh
+  from: "Claude <claude@claude.maix.ovh>"
+  deletionPolicy: Retain
+---
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: maix
+  namespace: talos-system
+spec:
+  domain: maix.ovh
+  from: "Maix <hello@maix.ovh>"
+  deletionPolicy: Retain
