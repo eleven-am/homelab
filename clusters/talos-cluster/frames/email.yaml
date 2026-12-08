@@ -5,5 +5,4 @@ metadata:
   namespace: frames
 spec:
   domain: frames.maix.ovh
-  from: "Frames <hello@frames.maix.ovh>"
   deletionPolicy: Retain

@@ -5,5 +5,4 @@ metadata:
   namespace: sampo
 spec:
   domain: sampo.maix.ovh
-  from: "Sampo <sampo@sampo.maix.ovh>"
   deletionPolicy: Retain

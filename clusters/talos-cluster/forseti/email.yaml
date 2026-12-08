@@ -5,5 +5,4 @@ metadata:
   namespace: forseti
 spec:
   domain: forseti.maix.ovh
-  from: "Forseti <noreply@forseti.maix.ovh>"
   deletionPolicy: Retain
