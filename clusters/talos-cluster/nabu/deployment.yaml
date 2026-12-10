@@ -5,6 +5,8 @@ metadata:
   namespace: nabu
 spec:
   replicas: 0
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: nabu
@@ -15,104 +17,38 @@ spec:
     spec:
       imagePullSecrets:
         - name: zot-pull-secret
-      initContainers:
-        - name: init-db
-          image: postgres:16-alpine@sha256:97ff59a4e30e08d1c11bdcd9455e7832368c0572b576c9092cde2df4ae5552a3
-          env:
-            - name: PGHOST
-              value: "postgres-service.postgres.svc.cluster.local"
-            - name: PGPORT
-              value: "5432"
-            - name: PGUSER
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: POSTGRES_USER
-            - name: PGPASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: POSTGRES_PASSWORD
-            - name: NABU_DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: DB_USER
-            - name: NABU_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: DB_PASSWORD
-            - name: NABU_DB_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: DB_NAME
-          command:
-            - sh
-            - -c
-            - |
-              echo "Checking if user $NABU_DB_USER exists..."
-              USER_EXISTS=$(psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='$NABU_DB_USER'")
-              if [ "$USER_EXISTS" != "1" ]; then
-                echo "Creating user $NABU_DB_USER..."
-                psql -c "CREATE USER $NABU_DB_USER WITH PASSWORD '$NABU_DB_PASSWORD' CREATEDB;"
-              else
-                echo "User $NABU_DB_USER already exists, updating password..."
-                psql -c "ALTER USER $NABU_DB_USER WITH PASSWORD '$NABU_DB_PASSWORD' CREATEDB;"
-              fi
-              echo "Checking if database $NABU_DB_NAME exists..."
-              DB_EXISTS=$(psql -tAc "SELECT 1 FROM pg_database WHERE datname='$NABU_DB_NAME'")
-              if [ "$DB_EXISTS" != "1" ]; then
-                echo "Creating database $NABU_DB_NAME..."
-                psql -c "CREATE DATABASE $NABU_DB_NAME OWNER $NABU_DB_USER;"
-              else
-                echo "Database $NABU_DB_NAME already exists"
-              fi
-              echo "Granting privileges..."
-              psql -c "GRANT ALL PRIVILEGES ON DATABASE $NABU_DB_NAME TO $NABU_DB_USER;"
-              echo "Database initialization complete!"
+      securityContext:
+        runAsUser: 65534
+        runAsGroup: 65534
+        runAsNonRoot: true
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: nabu
-          image: zot.maix.ovh/nabu:v0.1.8
+          image: zot.maix.ovh/nabu:v0.2.0@sha256:f4f408b7a315ff70bb87a4669663a84fbd443cad3d9888047d8c0bbdd2e601a9
           ports:
             - name: http
               containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           env:
-            - name: NABU_PORT
-              value: "8080"
+            - name: NABU_PUBLIC_URL
+              value: "https://nabu.horus.maix.ovh"
+            - name: TZ
+              value: "Europe/Paris"
+            - name: NABU_TRUSTED_PROXIES
+              value: "10.244.0.0/16"
             - name: NABU_LOG_LEVEL
               value: "info"
-            - name: DB_HOST
-              value: "postgres-service.postgres.svc.cluster.local"
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_SSLMODE
-              value: "disable"
-            - name: DB_USER
+            - name: NABU_SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: nabu-secret
-                  key: DB_USER
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: DB_PASSWORD
-            - name: DB_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: DB_NAME
-            - name: NABU_JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: nabu-secret
-                  key: NABU_JWT_SECRET
-            - name: NABU_JWT_EXPIRY
-              value: "24h"
-            - name: ENABLE_BANKING_REDIRECT_URL
-              value: "https://nabu.horus.maix.ovh/v1/auth/callback"
+                  key: NABU_SECRET_KEY
             - name: PUSHOVER_USER_KEY
               valueFrom:
                 secretKeyRef:
@@ -123,6 +59,11 @@ spec:
                 secretKeyRef:
                   name: nabu-secret
                   key: PUSHOVER_API_TOKEN
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               cpu: 50m
@@ -132,13 +73,19 @@ spec:
               memory: 512Mi
           livenessProbe:
             httpGet:
-              path: /health
+              path: /healthz
               port: http
             initialDelaySeconds: 10
             periodSeconds: 10
           readinessProbe:
             httpGet:
-              path: /health
+              path: /healthz
               port: http
             initialDelaySeconds: 5
             periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: nabu-data
+        - name: tmp
+          emptyDir: {}

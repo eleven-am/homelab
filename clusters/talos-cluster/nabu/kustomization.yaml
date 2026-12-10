@@ -4,6 +4,7 @@ namespace: nabu
 resources:
   - namespace.yaml
   - infisical-secret.yaml
+  - pvc.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml
