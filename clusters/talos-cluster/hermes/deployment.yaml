@@ -4,7 +4,7 @@ metadata:
   name: hermes
   namespace: hermes
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
           command: ["sh", "-c"]
           args:
             - |
@@ -47,7 +47,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -59,7 +59,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
           command: ["sh", "-c"]
           args:
             - |
@@ -80,7 +80,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:v2-golem094-netwal-secfix-20261206-140500@sha256:e4237aec089d227acdd9506043d29e023c8548b8aa5b9a9b2861a09b97bedde9
+          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_DATA_DIR
