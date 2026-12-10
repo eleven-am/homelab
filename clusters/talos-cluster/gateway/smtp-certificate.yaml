@@ -1,0 +1,18 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: usesend-smtp
+  namespace: gateway
+spec:
+  secretName: usesend-smtp-tls
+  dnsNames:
+    - smtp.horus.maix.ovh
+  issuerRef:
+    kind: Issuer
+    name: cloudflare-issuer
+  secretTemplate:
+    annotations:
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "usesend"
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "usesend"

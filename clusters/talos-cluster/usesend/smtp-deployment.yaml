@@ -1,0 +1,86 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usesend-smtp
+  namespace: usesend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: usesend-smtp
+  template:
+    metadata:
+      labels:
+        app: usesend-smtp
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: smtp-proxy
+          image: usesend/smtp-proxy:v1.10.4@sha256:aff0d8bd2956924c180be6ef2640e2c0e8bc32700882134acf437f2a83f13be8
+          env:
+            - name: SMTP_AUTH_USERNAME
+              value: "usesend"
+            - name: USESEND_BASE_URL
+              value: "http://usesend.usesend.svc.cluster.local"
+            - name: USESEND_API_KEY_PATH
+              value: "/certs/tls.key"
+            - name: USESEND_API_CERT_PATH
+              value: "/certs/tls.crt"
+          ports:
+            - name: submission
+              containerPort: 587
+            - name: smtps
+              containerPort: 465
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [NET_BIND_SERVICE]
+          volumeMounts:
+            - name: tls
+              mountPath: /certs
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            tcpSocket:
+              port: submission
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: submission
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: tls
+          secret:
+            secretName: usesend-smtp-tls
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: usesend-smtp
+  namespace: usesend
+spec:
+  selector:
+    app: usesend-smtp
+  ports:
+    - name: submission
+      port: 587
+      targetPort: submission
+    - name: smtps
+      port: 465
+      targetPort: smtps
