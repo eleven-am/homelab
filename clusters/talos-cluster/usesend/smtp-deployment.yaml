@@ -74,9 +74,8 @@ kind: Service
 metadata:
   name: usesend-smtp
   namespace: usesend
-  annotations:
-    external-dns.alpha.kubernetes.io/internal-hostname: smtp.horus.maix.ovh
 spec:
+  clusterIP: 10.104.151.14
   selector:
     app: usesend-smtp
   ports:
