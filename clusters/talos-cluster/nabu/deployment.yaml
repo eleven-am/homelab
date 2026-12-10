@@ -17,6 +17,10 @@ spec:
     spec:
       imagePullSecrets:
         - name: zot-pull-secret
+      hostAliases:
+        - ip: "10.104.151.14"
+          hostnames:
+            - smtp.horus.maix.ovh
       securityContext:
         runAsUser: 65534
         runAsGroup: 65534
