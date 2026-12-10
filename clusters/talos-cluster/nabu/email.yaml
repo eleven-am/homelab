@@ -1,0 +1,8 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: nabu
+  namespace: nabu
+spec:
+  domain: nabu.maix.ovh
+  deletionPolicy: Retain
