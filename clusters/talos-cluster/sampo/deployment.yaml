@@ -137,7 +137,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: migrate
-          image: zot.maix.ovh/sampo-migrate:v0.1.3@sha256:3c967474627b5729f4297528c9c94ce12470a9e6c653bb0c238f9411bbe5b7c8
+          image: zot.maix.ovh/sampo-migrate:v0.1.4@sha256:65801b6d69ea8766737c02a98c82446976806f108f5a8c88a421fb7f79fa0d13
           env:
             - name: DB_USER
               valueFrom:
@@ -163,7 +163,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: sampo
-          image: zot.maix.ovh/sampo:v0.1.3@sha256:0eaabe7048f9bf80a4f3f14cca1a464a7afbd08cd97e68f4f136fc8df7400714
+          image: zot.maix.ovh/sampo:v0.1.4@sha256:59b9ab1993638bae26c13caf9b7e4eae1284378b6507dd1088f24ed59071c2cc
           ports:
             - name: http
               containerPort: 8080
