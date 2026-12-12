@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nabu
-          image: zot.maix.ovh/nabu:v0.3.3@sha256:db254930f135fe0c21dff2a78923030f1262aaabca8d90800fac4098f2783975
+          image: zot.maix.ovh/nabu:v0.3.4@sha256:65a9bed7ae53456d477c5eeb96fb520c5568568ffa179c278839361d3d27e732
           ports:
             - name: http
               containerPort: 8080
