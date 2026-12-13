@@ -4,7 +4,7 @@ metadata:
   name: nabu
   namespace: nabu
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nabu
-          image: zot.maix.ovh/nabu:v0.3.4@sha256:65a9bed7ae53456d477c5eeb96fb520c5568568ffa179c278839361d3d27e732
+          image: ghcr.io/eleven-am/nabu:0.1.0@sha256:fe9011cb53c6150a252f7eb62f2e576625dbd1c5a2eb89cc141a68d43995f6df
           ports:
             - name: http
               containerPort: 8080
