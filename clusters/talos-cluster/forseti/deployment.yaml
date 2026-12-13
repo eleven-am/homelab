@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: forseti
-          image: zot.maix.ovh/forseti:v0.0.39@sha256:ae298217ae9d0d745258357b14684ad279e7beb7af4e446bd4f10b83ec51bccc
+          image: zot.maix.ovh/forseti:v0.0.40@sha256:70359d71273b00bf46dd3067edf4eee531b4879bde5c2bde231f88606d11454c
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
