@@ -2,10 +2,10 @@
   // Define groups of users for easier ACL management
   "groups": {
     // Olympus group - full access to everything (home of the gods)
-    "group:olympus": ["maixperiyon@gmail.com"],
+    "group:olympus": ["maixperiyon@aim.com"],
 
     // Developer group - access to development services
-    "group:devs": ["maixperiyon@gmail.com"],
+    "group:devs": ["maixperiyon@aim.com"],
 
     // Hephaestus group - god of forge, fire, and infrastructure
     "group:hephaestus": ["thebes@maix.ovh", "routers@maix.ovh"],
