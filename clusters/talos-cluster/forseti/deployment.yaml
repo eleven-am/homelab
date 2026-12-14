@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: forseti
-          image: zot.maix.ovh/forseti:v0.0.43@sha256:dd13a62182ca8fd8a6799bcc635559bcee6dc4a2777f31598075f7453b95f953
+          image: zot.maix.ovh/forseti:v0.0.44@sha256:29ced440edffcbf57f68a528e8d3b5cc661db4394bec481856796677f0716a01
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
@@ -82,6 +82,16 @@ spec:
               value: https://forseti.horus.maix.ovh
             - name: MCP_RESOURCE_URL
               value: https://forseti.horus.maix.ovh/mcp
+            - name: FORSETI_AUTH_MODE
+              value: proxy
+            - name: FORSETI_PROXY_PRESET
+              value: isis
+            - name: FORSETI_PROXY_ASSERTION
+              value: "true"
+            - name: FORSETI_PROXY_ASSERTION_ISSUER
+              value: https://isis.maix.ovh
+            - name: FORSETI_PROXY_SIGN_OUT_URL
+              value: https://isis.maix.ovh/oauth2/logout
             - name: FORSETI_TRUSTED_PROXIES
               value: "10.244.0.0/16"
             - name: FORSETI_CLIENT_IP_HEADER

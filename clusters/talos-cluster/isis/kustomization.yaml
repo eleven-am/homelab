@@ -7,4 +7,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - httproute.yaml
+  - networkPolicy.yaml
+  - referenceGrant.yaml
   - email.yaml

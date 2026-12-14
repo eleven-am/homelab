@@ -61,6 +61,8 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+            - name: grpc
+              containerPort: 9090
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -69,6 +71,8 @@ spec:
           env:
             - name: TZ
               value: "Europe/Paris"
+            - name: ISIS_GRPC_ADDRESS
+              value: "0.0.0.0:9090"
             - name: ISIS_TRUSTED_PROXIES
               value: "10.244.0.0/16"
             - name: ISIS_DATABASE_URL
