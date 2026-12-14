@@ -18,7 +18,7 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: vela
-          image: zot.maix.ovh/vela:v0.0.71@sha256:175d6f4bacd02002a5929be8d4c893e60dd380bfba0c91f64839d683b92bc360
+          image: zot.maix.ovh/vela:v0.0.72@sha256:ba581d40358df3beb26386cb76bb21af52b8edbed3fad058253098066f2e714a
           resources:
             requests:
               memory: "1Gi"
@@ -42,21 +42,14 @@ spec:
               value: /data/assets
             - name: VELA_FRONTEND_DIR
               value: /app/frontend
-            - name: VELA_OIDC_ISSUER
-              value: https://auth.horus.maix.ovh/application/o/horus-gateway/
-            - name: VELA_OIDC_JWKS_URL
-              value: https://auth.horus.maix.ovh/application/o/horus-gateway/jwks/
-            - name: VELA_OIDC_AUDIENCE
-              value: pKDBtRs9FBZdXG3BSyaSKubnb37yQmB5wz1h8JCm
+            - name: VELA_ISIS_ISSUER
+              value: https://isis.maix.ovh
+            - name: VELA_ISIS_JWKS_URL
+              value: https://isis.maix.ovh/.well-known/jwks.json
+            - name: VELA_PUBLIC_ORIGIN
+              value: https://vela.horus.maix.ovh
             - name: VELA_OWNER_SUB
-              value: 8387432b5824e1356ec1423380b1568649aab6336d6f56c24e2cb4b1048dcf16
-            - name: VELA_SSO_COOKIE_NAME
-              value: horus-sso-id
-            - name: VELA_CSRF_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: vela-secret
-                  key: VELA_CSRF_SECRET
+              value: bf894061-d97e-492a-96cd-2a2117f99808
             - name: VELA_WATCH_INTERVAL
               value: 1m
             - name: VELA_PROCESSING_WORKERS
