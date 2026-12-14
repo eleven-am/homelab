@@ -1,0 +1,8 @@
+apiVersion: mail.maix.ovh/v1
+kind: EmailSender
+metadata:
+  name: isis
+  namespace: isis
+spec:
+  domain: isis.maix.ovh
+  deletionPolicy: Retain
