@@ -18,14 +18,14 @@ spec:
       imagePullSecrets:
         - name: zot-pull-secret
       securityContext:
-        runAsUser: 65534
-        runAsGroup: 65534
+        runAsUser: 65532
+        runAsGroup: 65532
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       initContainers:
         - name: migrate
-          image: zot.maix.ovh/isis:v0.0.1@sha256:90e7e957cd76c2724271fb9f43a2bc258c2ad7e2b3f703a8c81f9ca33479b522
+          image: zot.maix.ovh/isis:v0.0.2@sha256:18bc78e130fd04b9219d76b624d593834cc05ffdb343b134ece208124b06a2cb
           args: ["migrate"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -52,7 +52,7 @@ spec:
               memory: 256Mi
       containers:
         - name: isis
-          image: zot.maix.ovh/isis:v0.0.1@sha256:90e7e957cd76c2724271fb9f43a2bc258c2ad7e2b3f703a8c81f9ca33479b522
+          image: zot.maix.ovh/isis:v0.0.2@sha256:18bc78e130fd04b9219d76b624d593834cc05ffdb343b134ece208124b06a2cb
           args: ["serve"]
           ports:
             - name: http
