@@ -118,7 +118,15 @@ unix_socket: /var/run/headscale/headscale.sock
 unix_socket_permission: "0770"
 
 # OpenID Connect configuration (0.26.0 format)
-# oidc: OAuth/OIDC configured on host — intentionally NOT committed (see host config)
+oidc:
+  only_start_if_oidc_is_available: false
+  issuer: "https://isis.maix.ovh"
+  client_id: "headscale"
+  client_secret_path: "/etc/headscale/oidc_client_secret_isis"
+  allowed_groups:
+    - tailnet-users
+  use_expiry_from_token: false
+  scope: [ "openid", "profile", "email", "groups" ]
 
 # Logtail configuration
 logtail:
