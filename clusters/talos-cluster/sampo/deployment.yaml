@@ -208,7 +208,7 @@ spec:
             - name: SAMPO_CONTENT_ORIGIN
               value: "https://sampo-content.maix.ovh"
             - name: SAMPO_OIDC_ISSUER
-              value: "https://auth.maix.ovh/application/o/sampo/"
+              value: "https://isis.maix.ovh"
             - name: SAMPO_OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:
