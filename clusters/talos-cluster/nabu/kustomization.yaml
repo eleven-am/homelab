@@ -8,4 +8,5 @@ resources:
   - deployment.yaml
   - service.yaml
   - httproute.yaml
+  - securityPolicy.yaml
   - email.yaml
