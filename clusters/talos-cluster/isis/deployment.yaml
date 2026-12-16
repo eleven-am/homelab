@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: migrate
-          image: zot.maix.ovh/isis:v0.0.16@sha256:408aec8fd183ce715f1f6d4354900862ac753f21d77da66e0f7da741523a5b02
+          image: zot.maix.ovh/isis:v0.0.17@sha256:181a126b1d5d76d5534ae4e44e21d1ee8d33895a3d783b42944afb41bad56b56
           args: ["migrate"]
           securityContext:
             allowPrivilegeEscalation: false
@@ -56,7 +56,7 @@ spec:
               memory: 256Mi
       containers:
         - name: isis
-          image: zot.maix.ovh/isis:v0.0.16@sha256:408aec8fd183ce715f1f6d4354900862ac753f21d77da66e0f7da741523a5b02
+          image: zot.maix.ovh/isis:v0.0.17@sha256:181a126b1d5d76d5534ae4e44e21d1ee8d33895a3d783b42944afb41bad56b56
           args: ["serve"]
           ports:
             - name: http
