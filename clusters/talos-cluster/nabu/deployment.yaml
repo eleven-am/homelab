@@ -57,7 +57,7 @@ spec:
             - name: NABU_PROXY_TOKEN_TYPE
               value: "isis-assertion+jwt"
             - name: NABU_PROXY_SIGN_OUT_URL
-              value: "https://isis.maix.ovh/oauth2/logout"
+              value: "https://nabu.horus.maix.ovh/.isis/sign-out"
             - name: NABU_AUTH_REQUIRED_GROUP
               value: "nabu-users"
             - name: NABU_AUTH_ADMIN_GROUP

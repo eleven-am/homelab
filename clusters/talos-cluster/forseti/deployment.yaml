@@ -91,7 +91,7 @@ spec:
             - name: FORSETI_PROXY_ASSERTION_ISSUER
               value: https://isis.maix.ovh
             - name: FORSETI_PROXY_SIGN_OUT_URL
-              value: https://isis.maix.ovh/oauth2/logout
+              value: https://forseti.horus.maix.ovh/.isis/sign-out
             - name: FORSETI_TRUSTED_PROXIES
               value: "10.244.0.0/16"
             - name: FORSETI_CLIENT_IP_HEADER
