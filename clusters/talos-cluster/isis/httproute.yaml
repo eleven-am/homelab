@@ -5,8 +5,8 @@ metadata:
   namespace: isis
 spec:
   parentRefs:
-    - name: cloudflare-gateway
-      namespace: cloudflare-gateway
+    - name: envoy-public
+      namespace: gateway
   hostnames:
     - "isis.maix.ovh"
   rules:
@@ -14,6 +14,9 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
         - name: isis-service
           port: 80

@@ -5,11 +5,14 @@ metadata:
   namespace: zot
 spec:
   parentRefs:
-  - name: cloudflare-gateway
-    namespace: cloudflare-gateway
+  - name: envoy-public
+    namespace: gateway
   hostnames:
   - "zot.maix.ovh"
   rules:
-  - backendRefs:
+  - timeouts:
+      request: 0s
+      backendRequest: 0s
+    backendRefs:
     - name: zot
       port: 5000

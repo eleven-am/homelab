@@ -25,8 +25,8 @@ metadata:
   namespace: authentik
 spec:
   parentRefs:
-    - name: cloudflare-gateway
-      namespace: cloudflare-gateway
+    - name: envoy-public
+      namespace: gateway
   hostnames:
     - "auth.maix.ovh"
   rules:
@@ -58,6 +58,9 @@ spec:
         - path:
             type: RegularExpression
             value: ^/media/
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
         - name: authentik-server
           port: 80
