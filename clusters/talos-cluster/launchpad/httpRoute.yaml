@@ -5,8 +5,8 @@ metadata:
   namespace: launchpad
 spec:
   parentRefs:
-    - name: cloudflare-gateway
-      namespace: cloudflare-gateway
+    - name: envoy-public
+      namespace: gateway
   hostnames:
     - "launchpad.maix.ovh"
     - "cr-frames.maix.ovh"
@@ -15,6 +15,9 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
         - name: launchpad
           port: 80
