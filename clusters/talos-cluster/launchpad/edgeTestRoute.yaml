@@ -18,5 +18,5 @@ spec:
         request: 0s
         backendRequest: 0s
       backendRefs:
-        - name: edge-test-echo
+        - name: launchpad
           port: 80
