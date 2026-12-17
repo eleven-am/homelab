@@ -25,8 +25,8 @@ metadata:
   namespace: durable-streams
 spec:
   parentRefs:
-    - name: cloudflare-gateway
-      namespace: cloudflare-gateway
+    - name: envoy-public
+      namespace: gateway
   hostnames:
     - "dstreams.maix.ovh"
   rules:
@@ -34,6 +34,9 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
         - name: durable-streams-service
           port: 4437

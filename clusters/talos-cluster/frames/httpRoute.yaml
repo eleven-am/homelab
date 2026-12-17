@@ -28,8 +28,8 @@ metadata:
   namespace: frames
 spec:
   parentRefs:
-    - name: cloudflare-gateway
-      namespace: cloudflare-gateway
+    - name: envoy-public
+      namespace: gateway
   hostnames:
     - "frames.maix.ovh"
   rules:
@@ -37,6 +37,9 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
         - name: frames-service
           port: 3000
