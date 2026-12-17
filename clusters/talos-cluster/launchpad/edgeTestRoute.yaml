@@ -14,6 +14,9 @@ spec:
         - path:
             type: PathPrefix
             value: /
+      timeouts:
+        request: 0s
+        backendRequest: 0s
       backendRefs:
-        - name: launchpad
+        - name: edge-test-echo
           port: 80
