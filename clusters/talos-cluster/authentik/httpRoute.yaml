@@ -33,31 +33,31 @@ spec:
     - matches:
         - path:
             type: RegularExpression
-            value: ^/application/o/
+            value: ^/application/o/.*
         - path:
             type: RegularExpression
-            value: ^/if/flow/
+            value: ^/if/flow/.*
         - path:
             type: RegularExpression
-            value: ^/flows/
+            value: ^/flows/.*
         - path:
             type: RegularExpression
-            value: ^/api/v3/flows/executor/
+            value: ^/api/v3/flows/executor/.*
         - path:
             type: RegularExpression
-            value: ^/api/v3/root/config/
+            value: ^/api/v3/root/config/.*
         - path:
             type: RegularExpression
-            value: ^/api/v3/core/brands/current/
+            value: ^/api/v3/core/brands/current/.*
         - path:
             type: RegularExpression
-            value: ^/source/oauth/
+            value: ^/source/oauth/.*
         - path:
             type: RegularExpression
-            value: ^/static/
+            value: ^/static/.*
         - path:
             type: RegularExpression
-            value: ^/media/
+            value: ^/media/.*
       timeouts:
         request: 0s
         backendRequest: 0s
