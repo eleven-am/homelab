@@ -6,4 +6,3 @@ resources:
   - issuer.yaml
   - repository.yaml
   - gatewayClass.yaml
-  - gateway.yaml
