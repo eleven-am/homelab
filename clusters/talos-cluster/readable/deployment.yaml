@@ -25,7 +25,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: readable
-          image: zot.maix.ovh/readable:v0.0.104@sha256:0698c4751bb344a59962fea9b029f583c198e39aa650769dc707cf41d278320d
+          image: zot.maix.ovh/readable:v0.0.106@sha256:afafe69ffcd8ffaea7be3abb25304e18182840f5253a31b458b4099c656c6a7b
           securityContext:
             allowPrivilegeEscalation: false
           ports:
