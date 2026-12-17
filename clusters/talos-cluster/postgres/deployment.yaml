@@ -35,7 +35,7 @@ spec:
             - -c
             - shared_buffers=256MB
             - -c
-            - password_encryption=md5
+            - password_encryption=scram-sha-256
           ports:
             - containerPort: 5432
           env:
