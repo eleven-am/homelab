@@ -7,5 +7,4 @@ resources:
   - deployment.yaml
   - service.yaml
   - httpRoute.yaml
-  - edgeTestRoute.yaml
   - networkPolicy.yaml
