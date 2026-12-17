@@ -4,5 +4,6 @@ resources:
   - namespace.yaml
   - issuer.yaml
   - gateway.yaml
+  - public-gateway.yaml
   - smtp-certificate.yaml
 
