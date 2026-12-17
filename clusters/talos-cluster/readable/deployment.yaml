@@ -25,7 +25,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: readable
-          image: zot.maix.ovh/readable:v0.0.103@sha256:232dca33cade544056e56fd12b4387b665802c8ca9cdd968e07b8b2c30d24e71
+          image: zot.maix.ovh/readable:v0.0.104@sha256:0698c4751bb344a59962fea9b029f583c198e39aa650769dc707cf41d278320d
           securityContext:
             allowPrivilegeEscalation: false
           ports:
@@ -42,35 +42,10 @@ spec:
               value: "/run/secrets/readable/settings.key"
             - name: STORAGE_DIR
               value: "/data/storage"
-            - name: AUTH_COOKIE_SECURE
-              value: "true"
-            - name: TRUSTED_ORIGINS
-              value: "https://readable.maix.ovh"
-            - name: AUTHENTIK_ISSUER
-              valueFrom:
-                secretKeyRef:
-                  name: readable-secret
-                  key: AUTHENTIK_ISSUER
-            - name: AUTHENTIK_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: readable-secret
-                  key: AUTHENTIK_CLIENT_ID
-            - name: AUTHENTIK_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: readable-secret
-                  key: AUTHENTIK_CLIENT_SECRET
-            - name: AUTHENTIK_REDIRECT_URL
-              valueFrom:
-                secretKeyRef:
-                  name: readable-secret
-                  key: AUTHENTIK_REDIRECT_URL
-            - name: AUTHENTIK_POST_LOGOUT_REDIRECT_URL
-              valueFrom:
-                secretKeyRef:
-                  name: readable-secret
-                  key: AUTHENTIK_POST_LOGOUT_REDIRECT_URL
+            - name: ISIS_ISSUER
+              value: "https://isis.maix.ovh"
+            - name: READABLE_PUBLIC_ORIGIN
+              value: "https://readable.horus.maix.ovh"
           resources:
             requests:
               cpu: 100m

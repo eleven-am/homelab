@@ -1,0 +1,18 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: readable-isis
+  namespace: readable
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: readable-route
+  extAuth:
+    failOpen: false
+    timeout: 5s
+    grpc:
+      backendRefs:
+        - name: isis-service
+          namespace: isis
+          port: 9090
