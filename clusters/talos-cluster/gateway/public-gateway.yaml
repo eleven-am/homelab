@@ -18,6 +18,8 @@ kind: Gateway
 metadata:
   name: envoy-public
   namespace: gateway
+  annotations:
+    dns.maix.ovh/publish: "true"
 spec:
   gatewayClassName: envoy
   infrastructure:
