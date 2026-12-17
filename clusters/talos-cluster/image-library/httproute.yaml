@@ -2,7 +2,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: image-library-route
-  namespace: authentik
+  namespace: image-library
 spec:
   parentRefs:
     - name: envoy-public
@@ -18,5 +18,5 @@ spec:
         request: 0s
         backendRequest: 0s
       backendRefs:
-        - name: authentik-server
-          port: 80
+        - name: image-library
+          port: 8080

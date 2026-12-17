@@ -38,7 +38,7 @@ spec:
             - name: STATIC_DIRECTORY
               value: /app/web
             - name: AUTHENTIK_IDENTITY_HEADER
-              value: X-Authentik-Uid
+              value: x-isis-assertion
             - name: ALLOW_INSECURE_LOCAL_AUTH
               value: "false"
             - name: GOLEM_DATABASE_DSN

@@ -8,3 +8,4 @@ resources:
   - service.yaml
   - networkpolicy.yaml
   - httproute.yaml
+  - securityPolicy.yaml

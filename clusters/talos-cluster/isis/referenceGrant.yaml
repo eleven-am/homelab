@@ -29,6 +29,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: readable
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: image-library
   to:
     - group: ""
       kind: Service
