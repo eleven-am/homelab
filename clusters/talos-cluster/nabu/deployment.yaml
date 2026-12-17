@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nabu
-          image: ghcr.io/eleven-am/nabu:0.2.0@sha256:b9d23d38bac5ab5920604d83611fe3d43d47ea1622f5914dfc0c2c2ad3cf9d23
+          image: ghcr.io/eleven-am/nabu:0.2.1@sha256:0532c8b55b7edb74254f8d6fb4dc9bfa95a508895c6e4e65d4fd4ce9c6c3273b
           ports:
             - name: http
               containerPort: 8080
