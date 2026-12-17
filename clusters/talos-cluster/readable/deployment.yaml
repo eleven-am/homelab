@@ -45,7 +45,7 @@ spec:
             - name: ISIS_ISSUER
               value: "https://isis.maix.ovh"
             - name: READABLE_PUBLIC_ORIGIN
-              value: "https://readable.horus.maix.ovh"
+              value: "https://readable.maix.ovh"
           resources:
             requests:
               cpu: 100m

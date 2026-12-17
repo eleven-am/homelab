@@ -5,10 +5,10 @@ metadata:
   namespace: readable
 spec:
   parentRefs:
-    - name: envoy-gateway
+    - name: envoy-public
       namespace: gateway
   hostnames:
-    - "readable.horus.maix.ovh"
+    - "readable.maix.ovh"
   rules:
     - matches:
         - path:
