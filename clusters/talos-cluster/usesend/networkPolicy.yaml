@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: usesend-ingress
+  namespace: usesend
+spec:
+  podSelector:
+    matchLabels:
+      app: usesend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: proxy
+        - podSelector:
+            matchLabels:
+              app: usesend-smtp
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: sampo
+          podSelector:
+            matchLabels:
+              app: sampo
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: forseti
+      ports:
+        - protocol: TCP
+          port: 3000

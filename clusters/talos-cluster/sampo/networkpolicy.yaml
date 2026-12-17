@@ -11,9 +11,6 @@ spec:
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: cloudflare-gateway
-        - namespaceSelector:
-            matchLabels:
               kubernetes.io/metadata.name: envoy-gateway-system
           podSelector:
             matchLabels:

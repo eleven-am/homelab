@@ -8,3 +8,4 @@ resources:
   - service.yaml
   - smtp-deployment.yaml
   - httpRoute.yaml
+  - networkPolicy.yaml
