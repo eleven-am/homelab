@@ -311,6 +311,8 @@ model_list:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/DATABASE_URL
+  maximum_spend_logs_retention_period: "30d"
+  maximum_spend_logs_cleanup_cron: "0 4 * * *"
   pass_through_endpoints:
     - path: "/coding/search"
       target: "https://api.minimax.io/v1/coding_plan/search"
