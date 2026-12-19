@@ -41,3 +41,7 @@ spec:
           port: 993
         - protocol: TCP
           port: 443
+        - protocol: TCP
+          port: 465
+        - protocol: TCP
+          port: 587
