@@ -4,6 +4,8 @@ resources:
   - namespace.yaml
   - pvc.yaml
   - pvc-v2.yaml
+  - pvc-v3.yaml
+  - oidc-configmap.yaml
   - infisical-secret.yaml
   - networkPolicy.yaml
   - deployment.yaml

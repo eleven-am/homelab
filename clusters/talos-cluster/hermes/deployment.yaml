@@ -23,11 +23,12 @@ spec:
         runAsGroup: 65532
         runAsNonRoot: true
         fsGroup: 65532
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
+          image: zot.maix.ovh/hermes:3.0.0@sha256:a5507646f1184f363f07e7ef6fdec74c15a0de2db8c6b9f883e5dd601e58ae4d
           command: ["sh", "-c"]
           args:
             - |
@@ -47,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
+          image: zot.maix.ovh/hermes:3.0.0@sha256:a5507646f1184f363f07e7ef6fdec74c15a0de2db8c6b9f883e5dd601e58ae4d
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -59,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
+          image: zot.maix.ovh/hermes:3.0.0@sha256:a5507646f1184f363f07e7ef6fdec74c15a0de2db8c6b9f883e5dd601e58ae4d
           command: ["sh", "-c"]
           args:
             - |
@@ -80,7 +81,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:2.1.0@sha256:6113f129c5c46692df696105c36ffcd3945a653ef89f95a0def1d5a487a78016
+          image: zot.maix.ovh/hermes:3.0.0@sha256:a5507646f1184f363f07e7ef6fdec74c15a0de2db8c6b9f883e5dd601e58ae4d
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_DATA_DIR
@@ -93,6 +94,8 @@ spec:
               value: INFO
             - name: HERMES_SQLITE_PROFILE
               value: network-wal
+            - name: HERMES_OIDC_CONFIG
+              value: /etc/hermes/oidc.json
           ports:
             - name: http
               containerPort: 8080
@@ -125,10 +128,16 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: oidc
+              mountPath: /etc/hermes
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: hermes-v2-data
+            claimName: hermes-v3-data
+        - name: oidc
+          configMap:
+            name: hermes-oidc
         - name: keyset-source
           secret:
             secretName: hermes-keyset

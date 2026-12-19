@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-oidc
+  namespace: hermes
+data:
+  oidc.json: |
+    {
+      "issuer": "https://isis.maix.ovh",
+      "resource": "https://hermes.horus.maix.ovh/mcp",
+      "admissionGroups": ["hermes-users"],
+      "operatorGroups": ["hermes-operators"],
+      "allowRegistration": false,
+      "scopes": {
+        "read": "hermes.read",
+        "agent": "hermes.agent",
+        "approver": "hermes.approve",
+        "operator": "hermes.operate"
+      }
+    }
