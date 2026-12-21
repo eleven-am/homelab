@@ -13,7 +13,7 @@ data:
       "resource": "https://hermes.horus.maix.ovh/mcp",
       "admissionGroups": ["hermes-users"],
       "operatorGroups": ["hermes-operators"],
-      "allowRegistration": false,
+      "allowRegistration": true,
       "scopes": {
         "read": "hermes.read",
         "write": "hermes.write",
