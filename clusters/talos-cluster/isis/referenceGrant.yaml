@@ -32,6 +32,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: image-library
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: hermes
   to:
     - group: ""
       kind: Service

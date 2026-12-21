@@ -6,6 +6,9 @@ metadata:
 data:
   oidc.json: |
     {
+      "mode": "gate",
+      "audience": "https://hermes.horus.maix.ovh",
+      "trustedProxies": ["10.244.0.0/16"],
       "issuer": "https://isis.maix.ovh",
       "resource": "https://hermes.horus.maix.ovh/mcp",
       "admissionGroups": ["hermes-users"],
@@ -13,8 +16,8 @@ data:
       "allowRegistration": false,
       "scopes": {
         "read": "hermes.read",
-        "agent": "hermes.agent",
-        "approver": "hermes.approve",
-        "operator": "hermes.operate"
+        "write": "hermes.write",
+        "approve": "hermes.approve",
+        "operate": "hermes.operate"
       }
     }
