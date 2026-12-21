@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:3.0.2-rc.3@sha256:0b88d489b339dad57012c8bc54268dae5c4d71f298ca0e3dacc44c006c0292d9
+          image: zot.maix.ovh/hermes:3.0.2-rc.4@sha256:e651a7de7855cfdf53155cc589a084e40f29824acb9f5075991fa3f6f6e84d57
           command: ["sh", "-c"]
           args:
             - |
@@ -48,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:3.0.2-rc.3@sha256:0b88d489b339dad57012c8bc54268dae5c4d71f298ca0e3dacc44c006c0292d9
+          image: zot.maix.ovh/hermes:3.0.2-rc.4@sha256:e651a7de7855cfdf53155cc589a084e40f29824acb9f5075991fa3f6f6e84d57
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -60,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:3.0.2-rc.3@sha256:0b88d489b339dad57012c8bc54268dae5c4d71f298ca0e3dacc44c006c0292d9
+          image: zot.maix.ovh/hermes:3.0.2-rc.4@sha256:e651a7de7855cfdf53155cc589a084e40f29824acb9f5075991fa3f6f6e84d57
           command: ["sh", "-c"]
           args:
             - |
@@ -81,7 +81,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:3.0.2-rc.3@sha256:0b88d489b339dad57012c8bc54268dae5c4d71f298ca0e3dacc44c006c0292d9
+          image: zot.maix.ovh/hermes:3.0.2-rc.4@sha256:e651a7de7855cfdf53155cc589a084e40f29824acb9f5075991fa3f6f6e84d57
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_DATA_DIR
@@ -134,7 +134,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: hermes-v3-data
+            claimName: hermes-v4-data
         - name: oidc
           configMap:
             name: hermes-oidc
