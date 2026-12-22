@@ -19,6 +19,7 @@ data:
         "port": "5000",
         "realm": "zot",
         "externalUrl": "https://zot.maix.ovh",
+        "readTimeout": "15m",
         "auth": {
           "openid": {
             "providers": {
