@@ -18,7 +18,9 @@
   // a user to reach their own devices or a tagged device, so a workstation
   // owned by another user must be tagged to be reachable over Tailscale SSH.
   "tagOwners": {
-    "tag:workstation": ["group:olympus"]
+    "tag:workstation": ["group:olympus"],
+    // Claude Code builder VM 610: you may reach it; it has no outbound rules
+    "tag:builder": ["group:olympus"]
   },
 
   // Named hosts for easier reference in rules
