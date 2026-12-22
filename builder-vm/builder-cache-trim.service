@@ -1,0 +1,6 @@
+[Unit]
+Description=Clear the builder Go build cache when it grows past its limit
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/builder-cache-trim

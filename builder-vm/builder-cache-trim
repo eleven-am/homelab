@@ -1,0 +1,14 @@
+#!/bin/bash
+set -u
+CACHE_DIR=/home/builder/.cache/go-build
+LIMIT_GB=30
+
+[ -d "$CACHE_DIR" ] || exit 0
+size_gb=$(du -s --block-size=1G "$CACHE_DIR" | cut -f1)
+if [ "$size_gb" -gt "$LIMIT_GB" ]; then
+  echo "Go build cache is ${size_gb} GB (limit ${LIMIT_GB} GB); clearing"
+  sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
+  echo "Go build cache now $(du -sh "$CACHE_DIR" | cut -f1)"
+else
+  echo "Go build cache is ${size_gb} GB; under ${LIMIT_GB} GB"
+fi

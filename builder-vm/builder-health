@@ -7,7 +7,7 @@ for u in claude-remote $(systemctl list-units --plain --no-legend "claude-sessio
 sess=""
 for s in $(ls /tmp/tmux-1000/ 2>/dev/null); do
   p=$(sudo -u builder tmux -L $s capture-pane -p 2>/dev/null) || continue
-  b=0; echo "$p" | grep -qE "esc to interrupt|background task|shells? (still )?running|[0-9]+ shells|tokens" && b=1
+  b=0; echo "$p" | grep -qE "esc to interrupt|[0-9]+ background tasks?|shells? (still )?running|[0-9]+ shells?|↓ [0-9.]+k? tokens" && b=1
   h=$(echo "$p" | md5sum | cut -c1-8); sess="$sess $s:$h:$b"
 done
 echo "load1=$l1 load5=$l5 memavail=$mem disk=$disk down=${down:-none} sessions=${sess# }"
