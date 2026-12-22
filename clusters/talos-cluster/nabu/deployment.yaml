@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nabu
-          image: ghcr.io/eleven-am/nabu:0.2.3@sha256:10ba3344c397fee80c6e0c66490effa4e530881c0ccd684d4bd205bf5e19478b
+          image: ghcr.io/eleven-am/nabu:0.3.0@sha256:9a32f5481ddb8b57d371a3da03526ca22e1271d48cef86b8354540055ac8109f
           ports:
             - name: http
               containerPort: 8080
@@ -50,6 +50,8 @@ spec:
               value: "info"
             - name: NABU_AUTH_MODE
               value: "proxy"
+            - name: NABU_AUTH_PROFILE
+              value: "isis"
             - name: NABU_PROXY_ASSERTION_HEADER
               value: "x-isis-assertion"
             - name: NABU_PROXY_ISSUER
