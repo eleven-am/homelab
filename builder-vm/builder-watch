@@ -1,0 +1,48 @@
+#!/bin/bash
+set -u
+. /usr/local/lib/builder-alert/alert-lib.sh
+
+STATE_DIR=/var/lib/builder-watch
+STRAIN_SECONDS=600
+STUCK_SECONDS=1800
+MIN_FREE_GB=3
+MAX_DISK_PERCENT=85
+
+mkdir -p "$STATE_DIR"
+now=$(date +%s)
+echo "$now" > "$STATE_DIR/heartbeat"
+
+health=$(/usr/local/bin/builder-health) || exit 0
+eval "$(echo "$health" | sed 's/ sessions=.*//')"
+sessions=$(echo "$health" | sed -n 's/.*sessions=//p')
+cores=$(nproc)
+declare -A active=()
+
+if awk -v l="$load5" -v c="$cores" 'BEGIN{exit !(l > 2*c)}'; then
+  [ -f "$STATE_DIR/strain.since" ] || echo "$now" > "$STATE_DIR/strain.since"
+  strained_for=$((now - $(cat "$STATE_DIR/strain.since")))
+  [ "$strained_for" -ge "$STRAIN_SECONDS" ] && active[strain]="load $load5 on $cores cores for $((strained_for / 60)) min"
+else
+  rm -f "$STATE_DIR/strain.since"
+fi
+
+awk -v m="$memavail" -v min="$MIN_FREE_GB" 'BEGIN{exit !(m < min)}' && active[memory]="only ${memavail} GB of memory free"
+[ "$disk" -gt "$MAX_DISK_PERCENT" ] && active[disk]="disk ${disk}% full"
+[ "$down" != "none" ] && active[down]="session services not running:${down}"
+
+for entry in $sessions; do
+  name=${entry%%:*}
+  rest=${entry#*:}
+  screen=${rest%%:*}
+  busy=${rest##*:}
+  file="$STATE_DIR/screen.$name"
+  if [ ! -f "$file" ] || [ "$(cut -d' ' -f1 "$file")" != "$screen" ]; then
+    echo "$screen $now" > "$file"
+  fi
+  unchanged_for=$((now - $(cut -d' ' -f2 "$file")))
+  if [ "$busy" = 1 ] && [ "$unchanged_for" -ge "$STUCK_SECONDS" ]; then
+    active[stuck-$name]="$name shows it is working but its screen has not changed for $((unchanged_for / 60)) min"
+  fi
+done
+
+report_alerts "$STATE_DIR" builder active

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run builder-alive every 5min
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
