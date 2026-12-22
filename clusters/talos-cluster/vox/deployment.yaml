@@ -90,7 +90,7 @@ spec:
           resources:
             requests:
               cpu: 4000m
-              memory: 24Gi
+              memory: 8Gi
               ephemeral-storage: 8Gi
               nvidia.com/gpu: "1"
             limits:
