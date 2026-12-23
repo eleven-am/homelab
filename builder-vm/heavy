@@ -2,14 +2,19 @@
 # heavy runs one build or test command in a shared builder slot.
 # Usage: heavy <command> [args...]
 # At most HEAVY_SLOTS commands run at once, and at most one per project.
+# The last slot is reserved for the HEAVY_RESERVED_SESSION agent session
+# (default phoebe): its commands try that slot first, then the shared ones;
+# every other session uses only the shared slots.
 # Each command is pinned to its slot's cores, gets matching Go and Cargo
 # parallelism, and is stopped after HEAVY_MAX_MINUTES (default 30).
 # Exit status is the command's own, or 124 when the time limit stopped it.
 set -u
 
 LOCK_DIR=/var/lock/builder-heavy
-SLOTS=${HEAVY_SLOTS:-6}
-CORES_PER_SLOT=4
+SLOTS=${HEAVY_SLOTS:-8}
+CORES_PER_SLOT=3
+RESERVED_SESSION=${HEAVY_RESERVED_SESSION:-phoebe}
+RESERVED_SLOT=$((SLOTS - 1))
 MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
 
 # project_name prints the project this command belongs to: HEAVY_PROJECT if
@@ -25,6 +30,22 @@ project_name() {
   fi
 }
 
+# session_name prints the agent session running this command, taken from
+# the tmux socket path in TMUX (/tmp/tmux-<uid>/<session>,...), or nothing.
+session_name() {
+  local socket=${TMUX%%,*}
+  [ -n "$socket" ] && basename "$socket"
+}
+
+# slot_order prints the slots this command may take, in the order to try:
+# the reserved slot first for the reserved session, then the shared slots.
+slot_order() {
+  if [ "$(session_name)" = "$RESERVED_SESSION" ]; then
+    echo "$RESERVED_SLOT"
+  fi
+  seq 0 $((RESERVED_SLOT - 1))
+}
+
 # write_info records who holds or waits for a lock, for heavy-status.
 # Takes the info file path and a state word (waiting or running).
 write_info() {
@@ -35,7 +56,7 @@ write_info() {
 # sets SLOT to its number.
 acquire_slot() {
   while :; do
-    for ((i = 0; i < SLOTS; i++)); do
+    for i in $SLOT_ORDER; do
       exec 8>"$LOCK_DIR/slot$i.lock"
       if flock -n 8; then
         SLOT=$i
@@ -61,6 +82,7 @@ cleanup() {
 [ $# -gt 0 ] || { echo "usage: heavy <command> [args...]" >&2; exit 2; }
 mkdir -p "$LOCK_DIR/state"
 PROJECT=$(project_name)
+SLOT_ORDER=$(slot_order)
 COMMAND_TEXT="$*"
 WAIT_FILE="$LOCK_DIR/state/wait-$$"
 trap cleanup EXIT

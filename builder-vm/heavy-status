@@ -14,11 +14,12 @@ print_entries() {
     [ -e "$file" ] || continue
     IFS=$'\t' read -r state project pid since cmd <"$file"
     kill -0 "$pid" 2>/dev/null || continue
+    [ "$(basename "$file")" = slot7 ] && project="$project*"
     printf '  %-9s %-12s %5ss  %s  %.90s\n' "$(basename "$file")" "$project" "$((now - since))" "$pid" "$cmd"
   done
 }
 
-echo "Running:"
+echo "Running: (slot7* is reserved for the phoebe session)"
 print_entries 'slot*'
 echo "Waiting:"
 print_entries 'wait-*'
