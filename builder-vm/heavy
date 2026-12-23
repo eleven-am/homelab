@@ -11,7 +11,7 @@
 set -u
 
 LOCK_DIR=/var/lock/builder-heavy
-SLOTS=${HEAVY_SLOTS:-8}
+SLOTS=${HEAVY_SLOTS:-11}
 CORES_PER_SLOT=3
 RESERVED_SESSION=${HEAVY_RESERVED_SESSION:-phoebe}
 RESERVED_SLOT=$((SLOTS - 1))
@@ -33,7 +33,7 @@ project_name() {
 # session_name prints the agent session running this command, taken from
 # the tmux socket path in TMUX (/tmp/tmux-<uid>/<session>,...), or nothing.
 session_name() {
-  local socket=${TMUX%%,*}
+  local socket=${TMUX:-}; socket=${socket%%,*}
   [ -n "$socket" ] && basename "$socket"
 }
 
@@ -68,9 +68,12 @@ acquire_slot() {
   done
 }
 
-# slot_cores prints the CPU list reserved for a slot, for example 0-4.
+# slot_cores prints the CPU list reserved for a slot, for example 0-2. Slots
+# that would run past the last CPU are moved back to end on it, so they
+# share cores with the slot before them.
 slot_cores() {
-  local first=$(($1 * CORES_PER_SLOT))
+  local first=$(($1 * CORES_PER_SLOT)) last_first=$(($(nproc --all) - CORES_PER_SLOT))
+  [ "$first" -gt "$last_first" ] && first=$last_first
   echo "$first-$((first + CORES_PER_SLOT - 1))"
 }
 

@@ -3,6 +3,9 @@ set -u
 GO_CACHE_DIR=/home/builder/.cache/go-build
 GO_LIMIT_GB=20
 GO_STALE_MINUTES=120
+GO_EMERGENCY_STALE_MINUTES=65
+TARGET_IDLE_MINUTES=1440
+TARGET_GLOBS="/home/builder/.cache/*-rust-target* /home/builder/cargo-target"
 DISK_EMERGENCY_PERCENT=90
 DOCKER_KEEP=20GB
 DOCKER_IMAGE_MAX_AGE=168h
@@ -27,11 +30,11 @@ go_cache_gb() {
   du -s --block-size=1G "$GO_CACHE_DIR" | cut -f1
 }
 
-# trim_stale_go_entries deletes Go cache entries untouched for
-# GO_STALE_MINUTES. Go refreshes an entry's mtime at most once an hour when it
-# uses it, so an entry this old is not being read by a running build.
+# trim_stale_go_entries deletes Go cache entries untouched for the given
+# number of minutes. Go refreshes an entry's mtime at most once an hour when it
+# uses it, so an entry older than an hour is not being read by a running build.
 trim_stale_go_entries() {
-  find "$GO_CACHE_DIR" -mindepth 2 -type f -mmin +"$GO_STALE_MINUTES" -delete
+  find "$GO_CACHE_DIR" -mindepth 2 -type f -mmin +"$1" -delete
 }
 
 # root_disk_percent prints how full the root filesystem is, in percent.
@@ -40,31 +43,46 @@ root_disk_percent() {
 }
 
 # trim_go_cache keeps the Go build cache under GO_LIMIT_GB. Over the limit it
-# first deletes stale entries, which is safe while builds run; if the cache is
-# still over the limit and no Go build is active, it clears the whole cache.
-# When the root disk reaches DISK_EMERGENCY_PERCENT it clears the whole cache
-# even while builds run, since a full disk breaks every build.
+# deletes entries untouched for GO_STALE_MINUTES, which is safe while builds
+# run, and clears the whole cache only when no Go build is active. When the
+# root disk reaches DISK_EMERGENCY_PERCENT it deletes entries untouched for
+# GO_EMERGENCY_STALE_MINUTES instead, still never clearing under a build.
 trim_go_cache() {
   [ -d "$GO_CACHE_DIR" ] || return 0
-  local size_gb
-  size_gb=$(go_cache_gb)
-  if [ "$size_gb" -gt "$GO_LIMIT_GB" ]; then
-    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); deleting entries untouched for ${GO_STALE_MINUTES} minutes"
-    trim_stale_go_entries
-    size_gb=$(go_cache_gb)
-  fi
+  local size_gb stale=$GO_STALE_MINUTES
   if [ "$(root_disk_percent)" -ge "$DISK_EMERGENCY_PERCENT" ]; then
-    echo "Root disk is at $(root_disk_percent)% (emergency limit ${DISK_EMERGENCY_PERCENT}%); clearing the whole Go build cache"
-    sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
-  elif [ "$size_gb" -gt "$GO_LIMIT_GB" ] && go_builds_active; then
-    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); builds are active, trying a full clear on the next run"
-  elif [ "$size_gb" -gt "$GO_LIMIT_GB" ]; then
-    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); clearing"
-    sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
-    echo "Go build cache now $(du -sh "$GO_CACHE_DIR" | cut -f1)"
-  else
-    echo "Go build cache is ${size_gb} GB; under ${GO_LIMIT_GB} GB"
+    echo "Root disk is at $(root_disk_percent)% (emergency limit ${DISK_EMERGENCY_PERCENT}%)"
+    stale=$GO_EMERGENCY_STALE_MINUTES
   fi
+  size_gb=$(go_cache_gb)
+  if [ "$size_gb" -le "$GO_LIMIT_GB" ] && [ "$stale" -eq "$GO_STALE_MINUTES" ]; then
+    echo "Go build cache is ${size_gb} GB; under ${GO_LIMIT_GB} GB"
+    return 0
+  fi
+  echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); deleting entries untouched for ${stale} minutes"
+  trim_stale_go_entries "$stale"
+  size_gb=$(go_cache_gb)
+  if [ "$size_gb" -le "$GO_LIMIT_GB" ]; then
+    echo "Go build cache now ${size_gb} GB"
+  elif go_builds_active; then
+    echo "Go build cache is ${size_gb} GB; builds are active, trying a full clear on the next run"
+  else
+    echo "Go build cache is ${size_gb} GB; no builds are active, clearing"
+    sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
+  fi
+}
+
+# trim_idle_targets removes whole Rust target directories in which nothing
+# changed for TARGET_IDLE_MINUTES, such as those of finished worktrees.
+trim_idle_targets() {
+  local dir
+  for dir in $TARGET_GLOBS; do
+    [ -d "$dir" ] || continue
+    if [ -z "$(find "$dir" -mmin -"$TARGET_IDLE_MINUTES" -print -quit)" ]; then
+      echo "Removing idle build directory $dir ($(du -sh "$dir" | cut -f1))"
+      rm -rf "$dir"
+    fi
+  done
 }
 
 # trim_private_caches deletes files untouched for GO_STALE_MINUTES in the
@@ -95,7 +113,8 @@ trim_docker_build_cache() {
   docker builder prune --force --keep-storage "$DOCKER_KEEP" | tail -n 1
 }
 
-trim_go_cache
 trim_private_caches
+trim_idle_targets
 trim_docker_build_cache
 trim_docker_images
+trim_go_cache
