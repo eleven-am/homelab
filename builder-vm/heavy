@@ -8,7 +8,7 @@
 set -u
 
 LOCK_DIR=/var/lock/builder-heavy
-SLOTS=${HEAVY_SLOTS:-4}
+SLOTS=${HEAVY_SLOTS:-6}
 CORES_PER_SLOT=4
 MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
 
