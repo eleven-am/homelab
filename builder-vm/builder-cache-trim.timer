@@ -1,8 +1,8 @@
 [Unit]
-Description=Run builder-cache-trim daily
+Description=Run builder-cache-trim hourly
 
 [Timer]
-OnCalendar=daily
+OnCalendar=hourly
 Persistent=true
 
 [Install]
