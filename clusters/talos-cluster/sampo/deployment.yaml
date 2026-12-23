@@ -137,7 +137,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: migrate
-          image: zot.maix.ovh/sampo-migrate:v0.1.4@sha256:65801b6d69ea8766737c02a98c82446976806f108f5a8c88a421fb7f79fa0d13
+          image: zot.maix.ovh/sampo-migrate:v0.1.5@sha256:e6c3afc5bb7799fa61b96c9a41fbae67fba6636b848eaed20da845e6fe9af0d2
           env:
             - name: DB_USER
               valueFrom:
@@ -163,7 +163,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: sampo
-          image: zot.maix.ovh/sampo:v0.1.4@sha256:59b9ab1993638bae26c13caf9b7e4eae1284378b6507dd1088f24ed59071c2cc
+          image: zot.maix.ovh/sampo:v0.1.5@sha256:375e4366d0e6983744b4438c56af9e0e8f2c2c5e827aa0ccbe4ae0ba00828efc
           ports:
             - name: http
               containerPort: 8080
@@ -239,6 +239,8 @@ spec:
                   key: SAMPO_USESEND_API_KEY
             - name: SAMPO_MAIL_FROM
               value: "Sampo <sampo@sampo.maix.ovh>"
+            - name: SAMPO_MCP_OAUTH
+              value: "true"
             - name: SAMPO_PUBLISHER_GROUP
               value: "sampo-publishers"
             - name: SAMPO_ASK_URL
