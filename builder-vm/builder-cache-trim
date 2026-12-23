@@ -5,6 +5,8 @@ GO_LIMIT_GB=20
 GO_STALE_MINUTES=120
 DISK_EMERGENCY_PERCENT=90
 DOCKER_KEEP=20GB
+DOCKER_IMAGE_MAX_AGE=168h
+PRIVATE_CACHE_GLOBS="/home/builder/.cache/go-build-* /home/builder/.cache/*-gocache /home/builder/.cache/*-gotmp /home/builder/.cache/*-tmp"
 HEAVY_STATE_DIR=/var/lock/builder-heavy/state
 
 # go_builds_active succeeds when a heavy job is running or waiting, or when
@@ -65,6 +67,28 @@ trim_go_cache() {
   fi
 }
 
+# trim_private_caches deletes files untouched for GO_STALE_MINUTES in the
+# per-project caches and temp directories agents create beside the shared Go
+# cache, and removes the directories left empty, so no private cache grows
+# without limit.
+trim_private_caches() {
+  local dir
+  for dir in $PRIVATE_CACHE_GLOBS; do
+    [ -d "$dir" ] || continue
+    find "$dir" -mindepth 1 -type f -mmin +"$GO_STALE_MINUTES" -delete
+    find "$dir" -mindepth 1 -type d -empty -delete
+    echo "Private cache $dir is $(du -sh "$dir" | cut -f1)"
+  done
+}
+
+# trim_docker_images removes images no container uses that are older than
+# DOCKER_IMAGE_MAX_AGE.
+trim_docker_images() {
+  command -v docker >/dev/null || return 0
+  echo "Docker images: removing unused images older than ${DOCKER_IMAGE_MAX_AGE}"
+  docker image prune --all --force --filter "until=${DOCKER_IMAGE_MAX_AGE}" | tail -n 1
+}
+
 trim_docker_build_cache() {
   command -v docker >/dev/null || return 0
   echo "Docker build cache: keeping at most ${DOCKER_KEEP}"
@@ -72,4 +96,6 @@ trim_docker_build_cache() {
 }
 
 trim_go_cache
+trim_private_caches
 trim_docker_build_cache
+trim_docker_images
