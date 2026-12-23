@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:3.0.2-rc.12@sha256:958bdc36ca8d8fa53d5fca3dd1c775833ea926f2ec7788d6165961d1010d50e6
+          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
           command: ["sh", "-c"]
           args:
             - |
@@ -48,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:3.0.2-rc.12@sha256:958bdc36ca8d8fa53d5fca3dd1c775833ea926f2ec7788d6165961d1010d50e6
+          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -60,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:3.0.2-rc.12@sha256:958bdc36ca8d8fa53d5fca3dd1c775833ea926f2ec7788d6165961d1010d50e6
+          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
           command: ["sh", "-c"]
           args:
             - |
@@ -81,7 +81,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:3.0.2-rc.12@sha256:958bdc36ca8d8fa53d5fca3dd1c775833ea926f2ec7788d6165961d1010d50e6
+          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_EMBEDDING_BASE_URL
