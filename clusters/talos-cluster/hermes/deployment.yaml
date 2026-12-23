@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:3.0.2-rc.11@sha256:7f1aebcc3584f5da296405c460f3838fc7dfdc034ea71e67389cc0cdb6d32123
+          image: zot.maix.ovh/hermes:3.0.2-rc.10@sha256:b10e26d1373108da9b100b61c905efb52c66a200592a64ccf70136d8724673e2
           command: ["sh", "-c"]
           args:
             - |
@@ -48,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:3.0.2-rc.11@sha256:7f1aebcc3584f5da296405c460f3838fc7dfdc034ea71e67389cc0cdb6d32123
+          image: zot.maix.ovh/hermes:3.0.2-rc.10@sha256:b10e26d1373108da9b100b61c905efb52c66a200592a64ccf70136d8724673e2
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -60,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:3.0.2-rc.11@sha256:7f1aebcc3584f5da296405c460f3838fc7dfdc034ea71e67389cc0cdb6d32123
+          image: zot.maix.ovh/hermes:3.0.2-rc.10@sha256:b10e26d1373108da9b100b61c905efb52c66a200592a64ccf70136d8724673e2
           command: ["sh", "-c"]
           args:
             - |
@@ -81,11 +81,9 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:3.0.2-rc.11@sha256:7f1aebcc3584f5da296405c460f3838fc7dfdc034ea71e67389cc0cdb6d32123
+          image: zot.maix.ovh/hermes:3.0.2-rc.10@sha256:b10e26d1373108da9b100b61c905efb52c66a200592a64ccf70136d8724673e2
           command: ["/usr/local/bin/hermes", "serve"]
           env:
-            - name: HERMES_EMBEDDING_BASE_URL
-              value: "https://litellm.horus.maix.ovh/v1"
             - name: HERMES_DATA_DIR
               value: /var/lib/hermes
             - name: HERMES_KEYSET_FILE
