@@ -1,5 +1,5 @@
 [Unit]
-Description=Clear the builder Go build cache when it grows past its limit
+Description=Trim the builder Go and Docker build caches when they grow past their limits
 
 [Service]
 Type=oneshot

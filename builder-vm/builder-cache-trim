@@ -1,14 +1,27 @@
 #!/bin/bash
 set -u
-CACHE_DIR=/home/builder/.cache/go-build
-LIMIT_GB=30
+GO_CACHE_DIR=/home/builder/.cache/go-build
+GO_LIMIT_GB=20
+DOCKER_KEEP=20GB
 
-[ -d "$CACHE_DIR" ] || exit 0
-size_gb=$(du -s --block-size=1G "$CACHE_DIR" | cut -f1)
-if [ "$size_gb" -gt "$LIMIT_GB" ]; then
-  echo "Go build cache is ${size_gb} GB (limit ${LIMIT_GB} GB); clearing"
-  sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
-  echo "Go build cache now $(du -sh "$CACHE_DIR" | cut -f1)"
-else
-  echo "Go build cache is ${size_gb} GB; under ${LIMIT_GB} GB"
-fi
+trim_go_cache() {
+  [ -d "$GO_CACHE_DIR" ] || return 0
+  local size_gb
+  size_gb=$(du -s --block-size=1G "$GO_CACHE_DIR" | cut -f1)
+  if [ "$size_gb" -gt "$GO_LIMIT_GB" ]; then
+    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); clearing"
+    sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
+    echo "Go build cache now $(du -sh "$GO_CACHE_DIR" | cut -f1)"
+  else
+    echo "Go build cache is ${size_gb} GB; under ${GO_LIMIT_GB} GB"
+  fi
+}
+
+trim_docker_build_cache() {
+  command -v docker >/dev/null || return 0
+  echo "Docker build cache: keeping at most ${DOCKER_KEEP}"
+  docker builder prune --force --keep-storage "$DOCKER_KEEP" | tail -n 1
+}
+
+trim_go_cache
+trim_docker_build_cache
