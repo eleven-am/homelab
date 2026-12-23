@@ -1,0 +1,85 @@
+#!/bin/bash
+# heavy runs one build or test command in a shared builder slot.
+# Usage: heavy <command> [args...]
+# At most HEAVY_SLOTS commands run at once, and at most one per project.
+# Each command is pinned to its slot's cores, gets matching Go and Cargo
+# parallelism, and is stopped after HEAVY_MAX_MINUTES (default 30).
+# Exit status is the command's own, or 124 when the time limit stopped it.
+set -u
+
+LOCK_DIR=/var/lock/builder-heavy
+SLOTS=${HEAVY_SLOTS:-3}
+CORES_PER_SLOT=5
+MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
+
+# project_name prints the project this command belongs to: HEAVY_PROJECT if
+# set, else the session name from TMPDIR (/dev/shm/<name>-tmp), else the
+# name of the current directory.
+project_name() {
+  if [ -n "${HEAVY_PROJECT:-}" ]; then
+    echo "$HEAVY_PROJECT"
+  elif [[ "${TMPDIR:-}" =~ ^/dev/shm/([A-Za-z0-9_.-]+)-tmp ]]; then
+    echo "${BASH_REMATCH[1]}"
+  else
+    basename "$PWD"
+  fi
+}
+
+# write_info records who holds or waits for a lock, for heavy-status.
+# Takes the info file path and a state word (waiting or running).
+write_info() {
+  printf '%s\t%s\t%s\t%s\t%s\n' "$2" "$PROJECT" "$$" "$(date +%s)" "$COMMAND_TEXT" >"$1"
+}
+
+# acquire_slot blocks until a free slot is locked on file descriptor 8 and
+# sets SLOT to its number.
+acquire_slot() {
+  while :; do
+    for ((i = 0; i < SLOTS; i++)); do
+      exec 8>"$LOCK_DIR/slot$i.lock"
+      if flock -n 8; then
+        SLOT=$i
+        return
+      fi
+      exec 8>&-
+    done
+    sleep 2
+  done
+}
+
+# slot_cores prints the CPU list reserved for a slot, for example 0-4.
+slot_cores() {
+  local first=$(($1 * CORES_PER_SLOT))
+  echo "$first-$((first + CORES_PER_SLOT - 1))"
+}
+
+# cleanup removes this command's status files when it ends.
+cleanup() {
+  rm -f "$WAIT_FILE" "${RUN_FILE:-}"
+}
+
+[ $# -gt 0 ] || { echo "usage: heavy <command> [args...]" >&2; exit 2; }
+mkdir -p "$LOCK_DIR/state"
+PROJECT=$(project_name)
+COMMAND_TEXT="$*"
+WAIT_FILE="$LOCK_DIR/state/wait-$$"
+trap cleanup EXIT
+
+write_info "$WAIT_FILE" waiting
+exec 9>"$LOCK_DIR/project-$PROJECT.lock"
+flock 9
+acquire_slot
+rm -f "$WAIT_FILE"
+RUN_FILE="$LOCK_DIR/state/slot$SLOT"
+write_info "$RUN_FILE" running
+
+CORES=$(slot_cores "$SLOT")
+echo "heavy: $PROJECT in slot $SLOT (cores $CORES, limit ${MAX_MINUTES}m)" >&2
+GOMAXPROCS=$CORES_PER_SLOT CARGO_BUILD_JOBS=$CORES_PER_SLOT \
+  GOFLAGS="-p=$CORES_PER_SLOT ${GOFLAGS:-}" \
+  timeout --kill-after=30s "${MAX_MINUTES}m" taskset -c "$CORES" "$@" 8>&- 9>&-
+status=$?
+if [ "$status" -eq 124 ]; then
+  echo "heavy: stopped after ${MAX_MINUTES} minutes (set HEAVY_MAX_MINUTES for longer runs): $COMMAND_TEXT" >&2
+fi
+exit "$status"
