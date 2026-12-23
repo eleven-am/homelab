@@ -1,6 +1,6 @@
 services:
   reranker-vllm:
-    image: vllm-node-tf5
+    image: vllm/vllm-openai:v0.34.0-aarch64
     container_name: reranker-vllm
     restart: unless-stopped
     network_mode: host
@@ -9,14 +9,13 @@ services:
     environment:
       HF_HOME: /data/hf
       HUGGING_FACE_HUB_CACHE: /data/hf/hub
+      HF_HUB_OFFLINE: "1"
     volumes:
       - /home/royossai/reranker-cache:/data/hf
     command:
-      - vllm
-      - serve
       - BAAI/bge-reranker-v2-m3
       - --served-model-name
-      - BAAI/bge-reranker-v2-m3
+      - bge-reranker-v2-m3
       - --host
       - 0.0.0.0
       - --port
@@ -24,13 +23,12 @@ services:
       - --max-model-len
       - "8192"
       - --gpu-memory-utilization
-      - "0.04"
+      - "0.05"
       - --dtype
       - bfloat16
-      - --enforce-eager
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8001/health >/dev/null || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 5m
+      start_period: 10m

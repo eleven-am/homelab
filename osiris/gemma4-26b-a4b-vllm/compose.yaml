@@ -11,6 +11,7 @@ services:
       HUGGING_FACE_HUB_CACHE: /data/hf/hub
     volumes:
       - /home/royossai/gemma4-26b-a4b-cache:/data/hf
+      - /home/royossai/services/gemma4-26b-a4b-vllm/patches/gemma4_tool_parser.py:/usr/local/lib/python3.12/dist-packages/vllm/tool_parsers/gemma4_tool_parser.py:ro
     command:
       - google/gemma-4-26B-A4B-it
       - --served-model-name
@@ -22,7 +23,7 @@ services:
       - --max-model-len
       - "262144"
       - --gpu-memory-utilization
-      - "0.80"
+      - "0.45"
       - --max-num-batched-tokens
       - "8192"
       - --limit-mm-per-prompt

@@ -1,0 +1,59 @@
+services:
+  decision-vllm:
+    image: vllm/vllm-openai:v0.34.0-aarch64
+    container_name: decision-vllm
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    gpus: all
+    environment:
+      HF_HOME: /data/hf
+      HUGGING_FACE_HUB_CACHE: /data/hf/hub
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - /home/royossai/decision-cache:/data/hf
+    command:
+      - t-tech/T-Decision-1-4B
+      - --served-model-name
+      - T-Decision-1
+      - --host
+      - 127.0.0.1
+      - --port
+      - "30000"
+      - --dtype
+      - bfloat16
+      - --max-model-len
+      - "32768"
+      - --max-num-batched-tokens
+      - "49152"
+      - --no-enable-prefix-caching
+      - --no-enable-chunked-prefill
+      - --enforce-eager
+      - --logprobs-mode
+      - raw_logprobs
+      - --gpu-memory-utilization
+      - "0.15"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:30000/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10m
+
+  decision-adapter:
+    image: vllm/vllm-openai:v0.34.0-aarch64
+    container_name: decision-adapter
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      HF_HOME: /data/hf
+      HUGGING_FACE_HUB_CACHE: /data/hf/hub
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - /home/royossai/decision-cache:/data/hf:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - exec python3 /data/hf/hub/models--t-tech--T-Decision-1-4B/snapshots/fbbd10e0b9298fa3b4dd2db47059b39cebbd97ae/src/tdecision_adapter.py --backend vllm --url http://127.0.0.1:30000 --model-path t-tech/T-Decision-1-4B --host 0.0.0.0 --port 8003
+    depends_on:
+      decision-vllm:
+        condition: service_healthy
