@@ -35,6 +35,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: hermes
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: frames-staging
   to:
     - group: ""
       kind: Service

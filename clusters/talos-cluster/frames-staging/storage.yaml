@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: frames-staging-media
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - ro
+  csi:
+    driver: nfs.csi.k8s.io
+    volumeHandle: frames-staging-media-ro
+    readOnly: true
+    volumeAttributes:
+      server: 192.168.101.100
+      share: /mnt/snow
+      subDir: /media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: frames-staging-media
+  namespace: frames-staging
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: ""
+  volumeName: frames-staging-media
+  resources:
+    requests:
+      storage: 100Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: frames-staging-data
+  namespace: frames-staging
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: blizzard-storage
+  resources:
+    requests:
+      storage: 20Gi

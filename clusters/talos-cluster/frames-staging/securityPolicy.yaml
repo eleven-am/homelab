@@ -1,0 +1,18 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: frames-staging-isis
+  namespace: frames-staging
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: frames-staging-route
+  extAuth:
+    failOpen: false
+    timeout: 5s
+    grpc:
+      backendRefs:
+        - name: isis-service
+          namespace: isis
+          port: 9090
