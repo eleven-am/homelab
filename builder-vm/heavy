@@ -8,8 +8,8 @@
 set -u
 
 LOCK_DIR=/var/lock/builder-heavy
-SLOTS=${HEAVY_SLOTS:-3}
-CORES_PER_SLOT=5
+SLOTS=${HEAVY_SLOTS:-4}
+CORES_PER_SLOT=4
 MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
 
 # project_name prints the project this command belongs to: HEAVY_PROJECT if
