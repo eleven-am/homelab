@@ -1,20 +1,25 @@
 #!/bin/bash
 # heavy runs one build or test command in a shared builder slot.
-# Usage: heavy <command> [args...]
-# At most HEAVY_SLOTS commands run at once, and at most one per project.
-# The last slot is reserved for the HEAVY_RESERVED_SESSION agent session
-# (default phoebe): its commands try that slot first, then the shared ones;
-# every other session uses only the shared slots.
+# Usage: heavy [--ultra] <command> [args...]
+# At most one command per project runs at once. There are HEAVY_SLOTS normal
+# slots of CORES_PER_SLOT cores; the last is reserved for the
+# HEAVY_RESERVED_SESSION agent session (default phoebe), whose commands try it
+# first and then the shared ones. One ultra slot of ULTRA_CORES cores takes
+# --ultra commands from every other session, one at a time; the reserved
+# session's --ultra commands use its normal slots instead.
 # Each command is pinned to its slot's cores, gets matching Go and Cargo
 # parallelism, and is stopped after HEAVY_MAX_MINUTES (default 30).
 # Exit status is the command's own, or 124 when the time limit stopped it.
 set -u
 
 LOCK_DIR=/var/lock/builder-heavy
-SLOTS=${HEAVY_SLOTS:-11}
+SLOTS=${HEAVY_SLOTS:-8}
 CORES_PER_SLOT=3
 RESERVED_SESSION=${HEAVY_RESERVED_SESSION:-phoebe}
 RESERVED_SLOT=$((SLOTS - 1))
+ULTRA_SLOT=$SLOTS
+ULTRA_CORES=8
+ULTRA=false
 MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
 
 # project_name prints the project this command belongs to: HEAVY_PROJECT if
@@ -38,10 +43,14 @@ session_name() {
 }
 
 # slot_order prints the slots this command may take, in the order to try:
-# the reserved slot first for the reserved session, then the shared slots.
+# the reserved slot first for the reserved session, then the shared slots;
+# only the ultra slot for an --ultra command from any other session.
 slot_order() {
   if [ "$(session_name)" = "$RESERVED_SESSION" ]; then
     echo "$RESERVED_SLOT"
+  elif $ULTRA; then
+    echo "$ULTRA_SLOT"
+    return
   fi
   seq 0 $((RESERVED_SLOT - 1))
 }
@@ -68,13 +77,21 @@ acquire_slot() {
   done
 }
 
-# slot_cores prints the CPU list reserved for a slot, for example 0-2. Slots
-# that would run past the last CPU are moved back to end on it, so they
-# share cores with the slot before them.
+# slot_width prints how many cores a slot has.
+slot_width() {
+  if [ "$1" -eq "$ULTRA_SLOT" ]; then echo "$ULTRA_CORES"; else echo "$CORES_PER_SLOT"; fi
+}
+
+# slot_cores prints the CPU list reserved for a slot, for example 0-2; the
+# ultra slot follows the normal ones. A slot that would run past the last CPU
+# is moved back to end on it, sharing cores with the slot before it.
 slot_cores() {
-  local first=$(($1 * CORES_PER_SLOT)) last_first=$(($(nproc --all) - CORES_PER_SLOT))
+  local width first last_first
+  width=$(slot_width "$1")
+  first=$(($1 * CORES_PER_SLOT))
+  last_first=$(($(nproc --all) - width))
   [ "$first" -gt "$last_first" ] && first=$last_first
-  echo "$first-$((first + CORES_PER_SLOT - 1))"
+  echo "$first-$((first + width - 1))"
 }
 
 # cleanup removes this command's status files when it ends.
@@ -82,7 +99,11 @@ cleanup() {
   rm -f "$WAIT_FILE" "${RUN_FILE:-}"
 }
 
-[ $# -gt 0 ] || { echo "usage: heavy <command> [args...]" >&2; exit 2; }
+if [ "${1:-}" = --ultra ]; then
+  ULTRA=true
+  shift
+fi
+[ $# -gt 0 ] || { echo "usage: heavy [--ultra] <command> [args...]" >&2; exit 2; }
 mkdir -p "$LOCK_DIR/state"
 PROJECT=$(project_name)
 SLOT_ORDER=$(slot_order)
@@ -99,9 +120,10 @@ RUN_FILE="$LOCK_DIR/state/slot$SLOT"
 write_info "$RUN_FILE" running
 
 CORES=$(slot_cores "$SLOT")
+WIDTH=$(slot_width "$SLOT")
 echo "heavy: $PROJECT in slot $SLOT (cores $CORES, limit ${MAX_MINUTES}m)" >&2
-GOMAXPROCS=$CORES_PER_SLOT CARGO_BUILD_JOBS=$CORES_PER_SLOT \
-  GOFLAGS="-p=$CORES_PER_SLOT ${GOFLAGS:-}" \
+GOMAXPROCS=$WIDTH CARGO_BUILD_JOBS=$WIDTH \
+  GOFLAGS="-p=$WIDTH ${GOFLAGS:-}" \
   timeout --kill-after=30s "${MAX_MINUTES}m" taskset -c "$CORES" "$@" 8>&- 9>&-
 status=$?
 if [ "$status" -eq 124 ]; then
