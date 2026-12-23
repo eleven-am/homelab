@@ -2,7 +2,8 @@
 set -u
 GO_CACHE_DIR=/home/builder/.cache/go-build
 GO_LIMIT_GB=20
-GO_STALE_MINUTES=360
+GO_STALE_MINUTES=120
+DISK_EMERGENCY_PERCENT=90
 DOCKER_KEEP=20GB
 HEAVY_STATE_DIR=/var/lock/builder-heavy/state
 
@@ -31,9 +32,16 @@ trim_stale_go_entries() {
   find "$GO_CACHE_DIR" -mindepth 2 -type f -mmin +"$GO_STALE_MINUTES" -delete
 }
 
+# root_disk_percent prints how full the root filesystem is, in percent.
+root_disk_percent() {
+  df --output=pcent / | tail -n 1 | tr -dc '0-9'
+}
+
 # trim_go_cache keeps the Go build cache under GO_LIMIT_GB. Over the limit it
 # first deletes stale entries, which is safe while builds run; if the cache is
 # still over the limit and no Go build is active, it clears the whole cache.
+# When the root disk reaches DISK_EMERGENCY_PERCENT it clears the whole cache
+# even while builds run, since a full disk breaks every build.
 trim_go_cache() {
   [ -d "$GO_CACHE_DIR" ] || return 0
   local size_gb
@@ -43,8 +51,11 @@ trim_go_cache() {
     trim_stale_go_entries
     size_gb=$(go_cache_gb)
   fi
-  if [ "$size_gb" -gt "$GO_LIMIT_GB" ] && go_builds_active; then
-    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); builds are active, trying a full clear next hour"
+  if [ "$(root_disk_percent)" -ge "$DISK_EMERGENCY_PERCENT" ]; then
+    echo "Root disk is at $(root_disk_percent)% (emergency limit ${DISK_EMERGENCY_PERCENT}%); clearing the whole Go build cache"
+    sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache
+  elif [ "$size_gb" -gt "$GO_LIMIT_GB" ] && go_builds_active; then
+    echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); builds are active, trying a full clear on the next run"
   elif [ "$size_gb" -gt "$GO_LIMIT_GB" ]; then
     echo "Go build cache is ${size_gb} GB (limit ${GO_LIMIT_GB} GB); clearing"
     sudo -u builder env PATH=/usr/local/go/bin:/usr/bin:/bin go clean -cache

@@ -1,0 +1,1 @@
+tmpfs /dev/shm tmpfs defaults,nosuid,nodev,size=8G 0 0

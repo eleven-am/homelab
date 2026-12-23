@@ -2,7 +2,7 @@
 Description=Run builder-cache-trim hourly
 
 [Timer]
-OnCalendar=hourly
+OnCalendar=*:0/15
 Persistent=true
 
 [Install]
