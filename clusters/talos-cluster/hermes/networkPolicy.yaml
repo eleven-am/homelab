@@ -48,10 +48,11 @@ spec:
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: litellm
+              kubernetes.io/metadata.name: envoy-gateway-system
           podSelector:
             matchLabels:
-              app: litellm
+              gateway.envoyproxy.io/owning-gateway-name: envoy-gateway
+              gateway.envoyproxy.io/owning-gateway-namespace: gateway
       ports:
         - protocol: TCP
-          port: 4000
+          port: 10443
