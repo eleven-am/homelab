@@ -1,7 +1,8 @@
 #!/bin/bash
 # heavy runs one build or test command in a shared builder slot.
 # Usage: heavy [--ultra] <command> [args...]
-# At most one command per project runs at once. There are HEAVY_SLOTS normal
+# At most HEAVY_PROJECT_PARALLEL commands per project (default 3) run at
+# once. There are HEAVY_SLOTS normal
 # slots of CORES_PER_SLOT cores; the last is reserved for the
 # HEAVY_RESERVED_SESSION agent session (default phoebe), whose commands try it
 # first and then the shared ones. One ultra slot of ULTRA_CORES cores takes
@@ -21,6 +22,7 @@ ULTRA_SLOT=$SLOTS
 ULTRA_CORES=8
 ULTRA=false
 MAX_MINUTES=${HEAVY_MAX_MINUTES:-30}
+PROJECT_PARALLEL=${HEAVY_PROJECT_PARALLEL:-3}
 
 # project_name prints the project this command belongs to: HEAVY_PROJECT if
 # set, else the session name from TMPDIR (/dev/shm/<name>-tmp), else the
@@ -63,6 +65,22 @@ write_info() {
 
 # acquire_slot blocks until a free slot is locked on file descriptor 8 and
 # sets SLOT to its number.
+# acquire_project_turn holds one of the project's PROJECT_PARALLEL turn locks on
+# fd 9, waiting until one is free.
+acquire_project_turn() {
+  local i
+  while :; do
+    for ((i = 0; i < PROJECT_PARALLEL; i++)); do
+      exec 9>"$LOCK_DIR/project-$PROJECT.$i.lock"
+      if flock -n 9; then
+        return
+      fi
+      exec 9>&-
+    done
+    sleep 2
+  done
+}
+
 acquire_slot() {
   while :; do
     for i in $SLOT_ORDER; do
@@ -112,8 +130,7 @@ WAIT_FILE="$LOCK_DIR/state/wait-$$"
 trap cleanup EXIT
 
 write_info "$WAIT_FILE" waiting
-exec 9>"$LOCK_DIR/project-$PROJECT.lock"
-flock 9
+acquire_project_turn
 acquire_slot
 rm -f "$WAIT_FILE"
 RUN_FILE="$LOCK_DIR/state/slot$SLOT"
