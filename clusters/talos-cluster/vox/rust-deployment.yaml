@@ -6,7 +6,7 @@ metadata:
   labels:
     app: vox-rust
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -40,7 +40,7 @@ spec:
               mountPath: /home/vox/.vox
       containers:
         - name: vox
-          image: zot.maix.ovh/vox:0.1.1-rust-bundled@sha256:c0ab6f009059374bddfead2a4208d72376f219d721ff4a43e89fa6fc70060ee6
+          image: zot.maix.ovh/vox:0.1.4-rust-bundled@sha256:c1c8098d540b231921e648491a97c37c5402faf4c12e46545caf73a83315934a
           imagePullPolicy: IfNotPresent
           args:
             - serve
