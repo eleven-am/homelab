@@ -94,7 +94,7 @@ trim_private_caches() {
   for dir in $PRIVATE_CACHE_GLOBS; do
     [ -d "$dir" ] || continue
     find "$dir" -mindepth 1 -type f -mmin +"$GO_STALE_MINUTES" -delete
-    find "$dir" -mindepth 1 -type d -empty -delete
+    find "$dir" -mindepth 1 -type d -empty -mmin +"$GO_STALE_MINUTES" -delete
     echo "Private cache $dir is $(du -sh "$dir" | cut -f1)"
   done
 }
