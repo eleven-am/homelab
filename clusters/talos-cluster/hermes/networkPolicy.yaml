@@ -45,3 +45,13 @@ spec:
           port: 465
         - protocol: TCP
           port: 587
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: litellm
+          podSelector:
+            matchLabels:
+              app: litellm
+      ports:
+        - protocol: TCP
+          port: 4000
