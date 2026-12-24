@@ -31,7 +31,7 @@ spec:
             - radarr-service.radarr.svc.cluster.local
       containers:
         - name: frames
-          image: zot.maix.ovh/frames:staging-163b0bb4@sha256:4915704f3256994f76f9ab7465ec844a01b7526dc22c7477e0697a8340af70a9
+          image: zot.maix.ovh/frames:staging-3d3d464e@sha256:0290f44142d1a4d6d3d43a61ba694c1ac718ba67fe68b8932d36626ce4f968c5
           resources:
             requests:
               memory: "1Gi"
