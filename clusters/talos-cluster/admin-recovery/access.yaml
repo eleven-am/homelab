@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-recovery
+  namespace: admin-recovery
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-recovery
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: admin-recovery
+    namespace: admin-recovery
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: admin-recovery-token
+  namespace: admin-recovery
+  annotations:
+    kubernetes.io/service-account.name: admin-recovery
+type: kubernetes.io/service-account-token

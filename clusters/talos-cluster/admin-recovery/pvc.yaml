@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: admin-recovery-out
+  namespace: admin-recovery
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: blizzard-storage
+  resources:
+    requests:
+      storage: 10Mi
