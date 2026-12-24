@@ -3,7 +3,7 @@ set -u
 GO_CACHE_DIR=/home/builder/.cache/go-build
 GO_LIMIT_GB=20
 GO_STALE_MINUTES=120
-GO_EMERGENCY_STALE_MINUTES=65
+GO_EMERGENCY_STALE_MINUTES=180
 TARGET_IDLE_MINUTES=1440
 TARGET_GLOBS="/home/builder/.cache/*-rust-target* /home/builder/cargo-target"
 DISK_EMERGENCY_PERCENT=90
