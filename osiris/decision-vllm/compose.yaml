@@ -23,16 +23,16 @@ services:
       - --dtype
       - bfloat16
       - --max-model-len
-      - "32768"
+      - "8192"
       - --max-num-batched-tokens
-      - "49152"
+      - "8192"
       - --no-enable-prefix-caching
       - --no-enable-chunked-prefill
       - --enforce-eager
       - --logprobs-mode
       - raw_logprobs
       - --gpu-memory-utilization
-      - "0.25"
+      - "0.20"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:30000/health >/dev/null || exit 1"]
       interval: 30s
@@ -53,7 +53,7 @@ services:
       - /home/royossai/decision-cache:/data/hf:ro
     entrypoint: ["sh", "-c"]
     command:
-      - exec python3 /data/hf/hub/models--t-tech--T-Decision-1-9B/snapshots/3b15aac70481b8715e412a9d178b5da2c1344595/src/tdecision_adapter.py --backend vllm --url http://127.0.0.1:30000 --model-path t-tech/T-Decision-1-9B --host 0.0.0.0 --port 8003
+      - until curl -fsS http://127.0.0.1:30000/health >/dev/null; do sleep 10; done; exec python3 /data/hf/hub/models--t-tech--T-Decision-1-9B/snapshots/3b15aac70481b8715e412a9d178b5da2c1344595/src/tdecision_adapter.py --backend vllm --url http://127.0.0.1:30000 --model-path t-tech/T-Decision-1-9B --host 0.0.0.0 --port 8003
     depends_on:
       decision-vllm:
         condition: service_healthy
