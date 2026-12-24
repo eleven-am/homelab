@@ -85,7 +85,7 @@ spec:
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_EMBEDDING_BASE_URL
-              value: "http://litellm-service.litellm.svc.cluster.local:4000/v1"
+              value: "https://litellm.horus.maix.ovh/v1"
             - name: HERMES_DATA_DIR
               value: /var/lib/hermes
             - name: HERMES_KEYSET_FILE
