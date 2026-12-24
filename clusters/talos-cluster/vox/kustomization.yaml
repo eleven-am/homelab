@@ -7,3 +7,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - httpRoute.yaml
+  - rust-deployment.yaml
+  - rust-service.yaml
+  - rust-httpRoute.yaml

@@ -1,0 +1,120 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vox-rust
+  namespace: vox
+  labels:
+    app: vox-rust
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vox-rust
+  template:
+    metadata:
+      labels:
+        app: vox-rust
+    spec:
+      runtimeClassName: nvidia
+      terminationGracePeriodSeconds: 60
+      imagePullSecrets:
+        - name: zot-pull-secret
+      initContainers:
+        - name: fix-vox-permissions
+          image: alpine:3.24.2
+          command:
+            - sh
+            - -lc
+            - chown 10001:10001 /home/vox/.vox
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          volumeMounts:
+            - name: vox-rust-data
+              mountPath: /home/vox/.vox
+      containers:
+        - name: vox
+          image: zot.maix.ovh/vox:0.1.0-rust-bundled@sha256:0fa2098715f8c854c798f4721cbae556141036531528a0b555555769edd5f607
+          imagePullPolicy: IfNotPresent
+          args:
+            - serve
+            - --host
+            - 0.0.0.0
+            - --port
+            - "11435"
+            - --grpc-port
+            - "9090"
+          env:
+            - name: VOX_DEVICE
+              value: cuda
+            - name: VOX_CHATTERBOX_IDLE_SECONDS
+              value: "300"
+            - name: VOX_CHATTERBOX_MIN_FREE_VRAM_MIB
+              value: "3000"
+            - name: VOX_RTC_STUN_URLS
+              value: stun:turn.maix.ovh:3478,stun:172.198.1.55:3478
+            - name: VOX_RTC_TURN_URLS
+              value: turn:turn.maix.ovh:3478?transport=udp,turn:turn.maix.ovh:3478?transport=tcp,turns:turn.maix.ovh:5349?transport=tcp,turn:172.198.1.55:3478?transport=udp,turn:172.198.1.55:3478?transport=tcp
+            - name: VOX_RTC_SERVER_TURN_URLS
+              value: turn:172.198.1.55:3478?transport=udp
+            - name: VOX_RTC_TURN_CREDENTIAL_TTL_SECONDS
+              value: "3600"
+            - name: VOX_RTC_TURN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: coturn-secret
+                  key: TURN_SECRET
+            - name: VOX_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: coturn-secret
+                  key: VOX_API_KEY
+            - name: VOX_CORS_ORIGINS
+              value: "*"
+          ports:
+            - containerPort: 11435
+              name: http
+            - containerPort: 9090
+              name: grpc
+          resources:
+            requests:
+              cpu: 4000m
+              memory: 8Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: 4000m
+              memory: 12Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: vox-rust-data
+              mountPath: /home/vox/.vox
+          startupProbe:
+            httpGet:
+              path: /v1/health
+              port: 11435
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: 11435
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: 11435
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 20
+      volumes:
+        - name: vox-rust-data
+          persistentVolumeClaim:
+            claimName: vox-rust-data
