@@ -25,7 +25,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: readable
-          image: zot.maix.ovh/readable:v0.0.107@sha256:ecbc2a1ea731a6d275db2b149dbccb58780fe4932b18037a5633fe5c6ceb76b6
+          image: zot.maix.ovh/readable:v0.0.108@sha256:bbfbd0e9a00c52b7be96a798f97af89a2ad77401c1ba05ce6b2ca9fa1a61e2ba
           securityContext:
             allowPrivilegeEscalation: false
           ports:
@@ -46,6 +46,10 @@ spec:
               value: "https://isis.maix.ovh"
             - name: READABLE_PUBLIC_ORIGIN
               value: "https://readable.maix.ovh"
+            - name: ISIS_TRUSTED_PROXIES
+              value: "10.244.0.0/16"
+            - name: ISIS_SOCKET_LIFETIME
+              value: "10m"
           resources:
             requests:
               cpu: 100m
