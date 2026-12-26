@@ -88,8 +88,6 @@ spec:
                 secretKeyRef:
                   name: litellm-secret
                   key: DATABASE_URL
-            - name: STORE_MODEL_IN_DB
-              value: "True"
             - name: ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef:
