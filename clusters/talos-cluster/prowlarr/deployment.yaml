@@ -87,26 +87,37 @@ spec:
             - name: prowlarr-media
               mountPath: /media
         - name: flaresolverr
-          image: ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
+          image: ghcr.io/germondai/trawl:1.13.0@sha256:00a6f2e8f8c566b437ce78f2df3ee0d29f01ba10a88df7e80474101e33969562
           resources:
             requests:
               memory: "512Mi"
               cpu: "100m"
             limits:
-              memory: "3Gi"
+              memory: "2Gi"
               cpu: "1000m"
           env:
-            - name: LOG_LEVEL
-              value: "debug"
-            - name: LOG_HTML
-              value: "false"
-            - name: CAPTCHA_SOLVER
-              value: "hcaptcha"
+            - name: SESSION_CACHE_DRIVER
+              value: "memory"
+            - name: BROWSER_POOL_SIZE
+              value: "1"
             - name: TZ
               value: "Europe/Paris"
           ports:
             - containerPort: 8191
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8191
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
       volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
         - name: gluetun-config
           persistentVolumeClaim:
             claimName: gluetun-data
