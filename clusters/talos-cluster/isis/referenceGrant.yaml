@@ -42,3 +42,6 @@ spec:
     - group: ""
       kind: Service
       name: isis-service
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: vox

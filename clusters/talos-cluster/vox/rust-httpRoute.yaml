@@ -11,12 +11,52 @@ spec:
     - "vox-rust.horus.maix.ovh"
   rules:
     - matches:
+        - path: {type: PathPrefix, value: /vox.HealthService}
+        - path: {type: PathPrefix, value: /vox.ModelService}
+        - path: {type: PathPrefix, value: /vox.TranscriptionService}
+        - path: {type: PathPrefix, value: /vox.StreamingService}
+        - path: {type: PathPrefix, value: /vox.SynthesisService}
+        - path: {type: PathPrefix, value: /vox.ConversationService}
+        - path: {type: PathPrefix, value: /vox.RtcService}
+        - path: {type: PathPrefix, value: /grpc.reflection.v1alpha.ServerReflection}
+      timeouts:
+        request: 0s
+        backendRequest: 0s
+      backendRefs:
+        - name: vox-rust-service
+          port: 9090
+    - matches:
         - path:
             type: PathPrefix
             value: /
       timeouts:
         request: 0s
         backendRequest: 0s
+      backendRefs:
+        - name: vox-rust-service
+          port: 11435
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vox-rust-health-route
+  namespace: vox
+spec:
+  parentRefs:
+    - name: envoy-gateway
+      namespace: gateway
+  hostnames:
+    - "vox-rust.horus.maix.ovh"
+  rules:
+    - matches:
+        - path: {type: Exact, value: /health}
+          method: GET
+        - path: {type: Exact, value: /healthz}
+          method: GET
+        - path: {type: Exact, value: /v1/health}
+          method: GET
+        - path: {type: Exact, value: /readyz}
+          method: GET
       backendRefs:
         - name: vox-rust-service
           port: 11435

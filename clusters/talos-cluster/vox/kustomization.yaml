@@ -10,3 +10,4 @@ resources:
   - rust-deployment.yaml
   - rust-service.yaml
   - rust-httpRoute.yaml
+  - rust-securityPolicy.yaml

@@ -40,7 +40,7 @@ spec:
               mountPath: /home/vox/.vox
       containers:
         - name: vox
-          image: zot.maix.ovh/vox:0.1.5-rust-bundled@sha256:b383778516ed0aca2f9f0351432e98f9540c6f3a9be15eb05a9c02f5bb3e195d
+          image: zot.maix.ovh/vox:0.1.6-rust-bundled@sha256:6c019c87dcae41208b7311bbaf690ce5741aa3ab2d1e37ec663b58b80f2e71ec
           imagePullPolicy: IfNotPresent
           args:
             - serve
@@ -63,20 +63,17 @@ spec:
               value: turn:turn.maix.ovh:3478?transport=udp,turn:turn.maix.ovh:3478?transport=tcp,turns:turn.maix.ovh:5349?transport=tcp,turn:172.198.1.55:3478?transport=udp,turn:172.198.1.55:3478?transport=tcp
             - name: VOX_RTC_SERVER_TURN_URLS
               value: turn:172.198.1.55:3478?transport=udp
-            - name: VOX_RTC_TURN_CREDENTIAL_TTL_SECONDS
-              value: "3600"
             - name: VOX_RTC_TURN_SECRET
               valueFrom:
                 secretKeyRef:
                   name: coturn-secret
                   key: TURN_SECRET
-            - name: VOX_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: coturn-secret
-                  key: VOX_API_KEY
-            - name: VOX_CORS_ORIGINS
-              value: "*"
+            - name: VOX_ISIS_AUDIENCE
+              value: https://vox-rust.horus.maix.ovh
+            - name: VOX_ISIS_ISSUER
+              value: https://isis.maix.ovh
+            - name: VOX_ISIS_TRUSTED_PROXIES
+              value: 10.244.0.0/16
           ports:
             - containerPort: 11435
               name: http
