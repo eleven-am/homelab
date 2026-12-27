@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
+          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
           command: ["sh", "-c"]
           args:
             - |
@@ -48,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
+          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -60,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
+          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
           command: ["sh", "-c"]
           args:
             - |
@@ -81,7 +81,7 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:3.0.2-rc.13@sha256:bb1c3b916a5a7053f9be8ef0085f0a63a8fd49ec007df4476dda92912899b3da
+          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_EMBEDDING_BASE_URL
@@ -96,8 +96,8 @@ spec:
               value: INFO
             - name: HERMES_SQLITE_PROFILE
               value: network-wal
-            - name: HERMES_OIDC_CONFIG
-              value: /etc/hermes/oidc.json
+            - name: HERMES_ISIS_GATE
+              value: /etc/hermes/gate.json
           ports:
             - name: http
               containerPort: 8080
@@ -130,16 +130,16 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
-            - name: oidc
+            - name: isis-gate
               mountPath: /etc/hermes
               readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: hermes-v4-data
-        - name: oidc
+        - name: isis-gate
           configMap:
-            name: hermes-oidc
+            name: hermes-isis-gate
         - name: keyset-source
           secret:
             secretName: hermes-keyset

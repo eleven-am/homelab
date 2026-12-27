@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hermes-isis-gate
+  namespace: hermes
+data:
+  gate.json: |
+    {
+      "issuer": "https://isis.maix.ovh",
+      "audience": "https://hermes.horus.maix.ovh",
+      "origin": "https://hermes.horus.maix.ovh",
+      "trustedProxies": ["10.244.0.0/16"],
+      "admissionGroup": "hermes-users",
+      "operatorGroup": "hermes-operators",
+      "allowRegistration": true,
+      "scopes": {
+        "read": ["hermes.web.read"],
+        "write": ["hermes.web.write"],
+        "send": ["hermes.web.send"],
+        "approve": ["hermes.web.approve"],
+        "operate": ["hermes.web.operate"]
+      },
+      "mcpScopes": {
+        "read": ["hermes.read"],
+        "write": ["hermes.write"],
+        "approve": ["hermes.approve"],
+        "operate": ["hermes.operate"]
+      }
+    }
