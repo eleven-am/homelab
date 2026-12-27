@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       initContainers:
         - name: keyset
-          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
+          image: zot.maix.ovh/hermes:3.0.2-rc.16@sha256:6b093e14fe4c113347dd0e5798f0cb4da0fe03841de57ee8052a3b50d4e66528
           command: ["sh", "-c"]
           args:
             - |
@@ -48,7 +48,7 @@ spec:
             - name: runtime-keyset
               mountPath: /run/secrets/hermes
         - name: migrate
-          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
+          image: zot.maix.ovh/hermes:3.0.2-rc.16@sha256:6b093e14fe4c113347dd0e5798f0cb4da0fe03841de57ee8052a3b50d4e66528
           command: ["/usr/local/bin/golem", "migration", "apply", "--provider", "sqlite", "--sqlite-profile", "network-wal", "--dsn", "file:/var/lib/hermes/hermes.db"]
           securityContext: *hardened
           resources:
@@ -60,7 +60,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: doctor
-          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
+          image: zot.maix.ovh/hermes:3.0.2-rc.16@sha256:6b093e14fe4c113347dd0e5798f0cb4da0fe03841de57ee8052a3b50d4e66528
           command: ["sh", "-c"]
           args:
             - |
@@ -81,11 +81,15 @@ spec:
               mountPath: /tmp
       containers:
         - name: hermes
-          image: zot.maix.ovh/hermes:3.0.2-rc.15@sha256:f9e26b103dd09cf8cf413b26bc6cd324b0e5d53a6df5a911fed0c4f79856cc7e
+          image: zot.maix.ovh/hermes:3.0.2-rc.16@sha256:6b093e14fe4c113347dd0e5798f0cb4da0fe03841de57ee8052a3b50d4e66528
           command: ["/usr/local/bin/hermes", "serve"]
           env:
             - name: HERMES_EMBEDDING_BASE_URL
               value: "https://litellm.horus.maix.ovh/v1"
+            - name: HERMES_EMBEDDING_TOKEN_BUDGET
+              value: "7680"
+            - name: HERMES_EMBEDDING_INDEX_INTERVAL
+              value: 2s
             - name: HERMES_DATA_DIR
               value: /var/lib/hermes
             - name: HERMES_KEYSET_FILE
