@@ -38,10 +38,10 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: frames-staging
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: vox
   to:
     - group: ""
       kind: Service
       name: isis-service
-    - group: gateway.envoyproxy.io
-      kind: SecurityPolicy
-      namespace: vox
