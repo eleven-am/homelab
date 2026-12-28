@@ -43,9 +43,11 @@ from fastapi import Request
 from isis_sdk import Caller, IncomingRequest, IsisError, status_for
 from isis_sdk.aio import AsyncGate, AsyncIssuer, AsyncResource
 from isis_sdk.errors import HTTP_SERVICE_UNAVAILABLE
+from litellm.constants import STANDARD_CUSTOMER_ID_HEADERS
 from litellm.litellm_core_utils.safe_json_loads import safe_json_loads
 from litellm.proxy._types import LitellmUserRoles, ProxyException, UserAPIKeyAuth
 from litellm.proxy.auth.auth_checks import end_user_cache_key
+from litellm.proxy.auth.auth_utils import get_customer_user_header_from_mapping
 from litellm.proxy.common_utils.http_parsing_utils import _read_request_body
 from litellm.proxy.common_utils.timezone_utils import get_budget_reset_time
 
@@ -117,15 +119,30 @@ async def user_api_key_auth(request: Request, api_key: str) -> UserAPIKeyAuth | 
 async def _refuse_claimed_isis_customer(request: Request) -> None:
     """Refuse a request that names an isis customer in any place LiteLLM reads an end user from.
 
-    Those places are the headers, the body's ``user`` and ``safety_identifier``, and every value
-    of ``metadata`` and ``litellm_metadata``. Raises ``ProxyException`` (403).
+    Those places are the end-user headers, the body's ``user`` and ``safety_identifier``, and
+    every value of ``metadata`` and ``litellm_metadata``. Raises ``ProxyException`` (403).
     """
     body = await _read_request_body(request)
-    claims = [*request.headers.values(), body.get("user"), body.get("safety_identifier")]
+    names = _end_user_headers()
+    claims = [value for name, value in request.headers.items() if name.lower() in names]
+    claims += [body.get("user"), body.get("safety_identifier")]
     for field in ("metadata", "litellm_metadata"):
         claims.extend(_metadata_values(body.get(field)))
     if any(str(claim).strip().startswith(CUSTOMER_PREFIX) for claim in claims):
         raise _unauthorized(f"a request cannot name an {CUSTOMER_PREFIX} customer", HTTP_FORBIDDEN)
+
+
+def _end_user_headers() -> set[str]:
+    """Return the lower-case names of the headers LiteLLM reads an end-user id from.
+
+    They are its two standard customer headers and the ones ``general_settings`` names in
+    ``user_header_name`` or maps to a customer in ``user_header_mappings``.
+    """
+    from litellm.proxy.proxy_server import general_settings
+
+    mapped = get_customer_user_header_from_mapping(general_settings.get("user_header_mappings"))
+    configured = [general_settings.get("user_header_name"), *(mapped or [])]
+    return {name.lower() for name in [*STANDARD_CUSTOMER_ID_HEADERS, *configured] if name}
 
 
 def _metadata_values(metadata: Any) -> list[Any]:

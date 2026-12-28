@@ -149,6 +149,8 @@ def forged_customers() -> None:
         ("safety_identifier", {"safety_identifier": name}, {}),
         ("end-user header", {}, {"x-litellm-end-user-id": name}),
         ("customer header", {}, {"x-litellm-customer-id": name}),
+        ("header named by user_header_name", {}, {"x-named-user": name}),
+        ("header mapped to a customer", {}, {"x-mapped-customer": name}),
     )
     for label, extra, headers in forgeries:
         for who, credential in (("sk- key", key), ("master key", MASTER), ("isis app", token(Identity("thief", RICH)))):
@@ -157,6 +159,10 @@ def forged_customers() -> None:
     time.sleep(8)
     after = customer("isis:victim-app")[1].get("spend")
     check("the victim's spend did not move", before is not None and before > 0 and after == before, (before, after))
+    unrelated = {"x-envoy-added-by-the-gate": name}
+    for door, headers in (("bearer", bearer(token(victim))), ("gate", gate(assertion(victim)))):
+        status, text = chat(headers | unrelated)
+        check(f"{door}: an unrelated header with an isis: value passes", status == 200, (status, text))
     status, text = chat(bearer(key), extra={"user": "ordinary-customer"})
     check("an sk- key may still name an ordinary customer", status == 200, (status, text))
     chat(bearer(token(Identity("spoof-app", RICH))), extra={"user": "someone-else"})

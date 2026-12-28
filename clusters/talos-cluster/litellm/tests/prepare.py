@@ -39,6 +39,10 @@ def main(source: pathlib.Path, output: pathlib.Path) -> None:
     config.pop("router_settings")
     config["general_settings"].pop("pass_through_endpoints")
     config["general_settings"]["proxy_batch_write_at"] = 3
+    config["general_settings"]["user_header_name"] = "X-Named-User"
+    config["general_settings"]["user_header_mappings"] = [
+        {"header_name": "X-Mapped-Customer", "litellm_user_role": "customer"}
+    ]
     (output / "config.yaml").write_text(yaml.safe_dump(config))
     for model in config["model_list"]:
         del model["model_info"]["isis_grantable"]
