@@ -84,7 +84,7 @@ def old_keys() -> None:
     key = json.loads(text).get("key", "")
     check("old keys: master key creates a virtual key", status == 200 and key.startswith("sk-"), (status, text))
     check("old keys: sk- key calls its model", chat(bearer=key)[0] == 200, chat(bearer=key))
-    check("old keys: sk- key stays limited to its models", chat("haiku", bearer=key)[0] in (401, 403))
+    check("old keys: sk- key stays limited to its models", chat("foundation-haiku", bearer=key)[0] in (401, 403))
     check("old keys: master key still works", chat(bearer=MASTER)[0] == 200)
     check("old keys: unknown sk- key refused", chat(bearer="sk-not-a-key")[0] == 401)
 
@@ -101,7 +101,7 @@ def scopes_and_doors() -> None:
         scopes = "ai:foundation ai:budget:1000"
         status, text = through(door, app, scopes)
         check(f"{door}: granted model allowed", status == 200, (status, text))
-        for model in ("haiku", "openrouter/x/y"):
+        for model in ("foundation-haiku", "openrouter/x/y"):
             status, text = through(door, app, scopes, model)
             check(f"{door}: ungranted {model} refused", status in (401, 403), (status, text))
         status, text = through(door, f"wild-{door}", "ai:openrouter ai:budget:1000", "openrouter/x/y")

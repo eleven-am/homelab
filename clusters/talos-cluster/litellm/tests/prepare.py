@@ -1,7 +1,8 @@
 """Derive the test inputs from the deployed manifests: proxy configs, env files and install script.
 
-Usage: prepare.py <litellm manifests directory> <output directory>. Model upstreams are replaced by
-priced fakes; every other setting and every literal env value is the deployed one, except the
+Usage: prepare.py <litellm manifests directory> <output directory>. ``config.yaml`` gets mocked,
+expensive models so budgets run out; ``priced.yaml`` keeps the deployed models and prices and only
+points them at the fake provider. Every other setting and every literal env value is the deployed one, except the
 addresses of isis and of the proxy itself, which point at the test network.
 """
 
@@ -10,7 +11,11 @@ import sys
 
 import yaml
 
-FAKE_MODELS = ("foundation", "haiku", "openrouter/*")
+FAKE_MODELS = ("foundation", "foundation-haiku", "openrouter/*")
+FAKE_PROVIDER = "http://isis.test:8080"
+PROVIDER_PATHS = {
+    "anthropic": "", "typesafe": "", "openai": "/v1", "voyage": "/v1", "openrouter": "/api/v1", "cohere": "/v1/rerank",
+}
 REDIRECTED = {"https://isis.maix.ovh": "https://isis.test", "https://litellm.horus.maix.ovh": "http://proxy:4000"}
 
 
@@ -27,12 +32,24 @@ def main(source: pathlib.Path, output: pathlib.Path) -> None:
 
     real = (source / "config.yaml").read_text()
     (output / "real-config.yaml").write_text(real)
+    priced = yaml.safe_load(real)
+    for model in priced["model_list"]:
+        _use_fake_provider(model["litellm_params"])
+    priced["general_settings"].pop("pass_through_endpoints")
+    (output / "priced.yaml").write_text(yaml.safe_dump(priced))
     config = yaml.safe_load(real)
     config["model_list"] = [_fake_model(name) for name in FAKE_MODELS]
     config.pop("router_settings")
     config["general_settings"].pop("pass_through_endpoints")
     config["general_settings"]["proxy_batch_write_at"] = 3
     (output / "config.yaml").write_text(yaml.safe_dump(config))
+
+
+def _use_fake_provider(params: dict) -> None:
+    provider = params["model"].split("/")[0]
+    if provider in PROVIDER_PATHS:
+        params["api_base"] = FAKE_PROVIDER + PROVIDER_PATHS[provider]
+        params["api_key"] = "fake"
 
 
 def _literal_env(container: dict) -> dict[str, str]:

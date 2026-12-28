@@ -38,7 +38,8 @@ PUBLIC_ORIGIN = os.environ["ISIS_PUBLIC_ORIGIN"]
 
 ASSERTION_HEADER = "x-isis-assertion"
 CATALOGUE = (
-    "foundation", "nano", "glimmer", "haiku", "luna", "sonnet", "terra", "sol", "opus",
+    "foundation", "foundation-haiku", "foundation-luna", "foundation-sonnet", "foundation-terra",
+    "foundation-sol", "foundation-opus", "foundation-nano", "foundation-glimmer",
     "embedding", "embedding-pro", "decision", "decision-pro", "rerank", "rerank-pro",
     "vision", "vision-pro",
 )

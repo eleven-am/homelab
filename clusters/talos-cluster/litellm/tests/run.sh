@@ -52,8 +52,8 @@ proxy() {
 
 client() {
   docker run --rm --name "$NAME-client" --network "$NAME-net" --network-alias isis.test --memory 1g \
-    -v "$SRC/tests:/tests:ro" -v "$WORK:/t:ro" -v "$WORK/sdk:/isis-sdk:ro" -e PYTHONPATH=/isis-sdk \
-    -e PYTHONDONTWRITEBYTECODE=1 --entrypoint /app/.venv/bin/python "$IMAGE" -u /tests/client.py "$1"
+    -v "$SRC/tests:/tests:ro" -v "$SRC/isis_auth.py:/src/isis_auth.py:ro" -v "$WORK:/t:ro" -v "$WORK/sdk:/isis-sdk:ro" -e PYTHONPATH=/isis-sdk \
+    -e PYTHONDONTWRITEBYTECODE=1 --entrypoint /app/.venv/bin/python "$IMAGE" -u "/tests/$1" "$2"
 }
 
 failed=0
@@ -69,10 +69,13 @@ fi
 
 echo "== behaviour, with the real general and LiteLLM settings"
 proxy config.yaml proxy.env
-client behaviour || failed=1
+client client.py behaviour || failed=1
 [ "$failed" = 0 ] || docker logs --tail 60 "$NAME-proxy" 2>&1
 
 echo "== the unchanged deployed config boots and authenticates"
 proxy real-config.yaml proxy.env
-client boot || { failed=1; docker logs --tail 60 "$NAME-proxy" 2>&1; }
+client client.py boot || { failed=1; docker logs --tail 60 "$NAME-proxy" 2>&1; }
+echo "== the deployed models and prices, against a fake provider"
+proxy priced.yaml proxy.env
+client catalogue.py "" || { failed=1; docker logs --tail 80 "$NAME-proxy" 2>&1; }
 exit "$failed"

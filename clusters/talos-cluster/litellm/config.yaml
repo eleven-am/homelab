@@ -89,7 +89,12 @@ model_list:
       model: gemini/gemini-3.1-flash-lite
       api_key: os.environ/GEMINI_API_KEY
 
-  - model_name: osiris/foundation
+  # Self-hosted models carry a nominal $0.01 per million tokens so that budgets count them.
+  - model_name: foundation
+    model_info:
+      input_cost_per_token: 0.00000001
+      output_cost_per_token: 0.00000001
+      max_output_tokens: 16384
     litellm_params:
       model: openai/gemma-4-26b-a4b
       api_base: http://100.64.0.19:8000/v1
@@ -99,19 +104,17 @@ model_list:
       max_retries: 0
       max_parallel_requests: 38
 
-  - model_name: osiris/foundation-max
-    litellm_params:
-      model: openai/google/gemma-4-31B-it
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-
-  - model_name: osiris/foundation-lite
-    litellm_params:
-      model: openai/unsloth/gemma-4-12b-it
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-
-  - model_name: osiris/foundation-a-air
+  - model_name: foundation-haiku
+    model_info:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_100k_tokens: 0.0000005
+      output_cost_per_token_above_100k_tokens: 0.0000025
+      cache_read_input_token_cost_above_100k_tokens: 0.00000005
+      cache_creation_input_token_cost_above_100k_tokens: 0.000000625
+      max_output_tokens: 128000
     litellm_params:
       model: anthropic/claude-haiku-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
@@ -121,7 +124,13 @@ model_list:
         - location: message
           role: system
 
-  - model_name: osiris/foundation-a-pro
+  - model_name: foundation-sonnet
+    model_info:
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      max_output_tokens: 128000
     litellm_params:
       model: anthropic/claude-sonnet-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
@@ -131,7 +140,13 @@ model_list:
         - location: message
           role: system
 
-  - model_name: osiris/foundation-a-max
+  - model_name: foundation-opus
+    model_info:
+      input_cost_per_token: 0.000004
+      output_cost_per_token: 0.00002
+      cache_read_input_token_cost: 0.0000002
+      cache_creation_input_token_cost: 0.000005
+      max_output_tokens: 128000
     litellm_params:
       model: anthropic/claude-opus-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
@@ -140,6 +155,73 @@ model_list:
       cache_control_injection_points:
         - location: message
           role: system
+
+  - model_name: foundation-luna
+    model_info:
+      input_cost_per_token: 0.0000001
+      output_cost_per_token: 0.0000005
+      cache_read_input_token_cost: 0.00000001
+      cache_creation_input_token_cost: 0.000000125
+      input_cost_per_token_above_272k_tokens: 0.0000002
+      output_cost_per_token_above_272k_tokens: 0.00000075
+      cache_read_input_token_cost_above_272k_tokens: 0.00000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.00000025
+      max_output_tokens: 128000
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+
+  - model_name: foundation-terra
+    model_info:
+      input_cost_per_token: 0.000001
+      output_cost_per_token: 0.000005
+      cache_read_input_token_cost: 0.00000005
+      cache_creation_input_token_cost: 0.00000125
+      input_cost_per_token_above_272k_tokens: 0.000002
+      output_cost_per_token_above_272k_tokens: 0.0000075
+      cache_read_input_token_cost_above_272k_tokens: 0.0000001
+      cache_creation_input_token_cost_above_272k_tokens: 0.0000025
+      max_output_tokens: 128000
+    litellm_params:
+      model: openai/gpt-6.1-terra
+      api_key: os.environ/OPENAI_API_KEY
+      max_budget: 20
+      budget_duration: 30d
+
+  - model_name: foundation-sol
+    model_info:
+      input_cost_per_token: 0.000002
+      output_cost_per_token: 0.00001
+      cache_read_input_token_cost: 0.0000001
+      cache_creation_input_token_cost: 0.0000025
+      input_cost_per_token_above_272k_tokens: 0.000004
+      output_cost_per_token_above_272k_tokens: 0.000015
+      cache_read_input_token_cost_above_272k_tokens: 0.0000002
+      cache_creation_input_token_cost_above_272k_tokens: 0.000005
+      max_output_tokens: 128000
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+      max_budget: 20
+      budget_duration: 30d
+
+  - model_name: foundation-nano
+    model_info:
+      input_cost_per_token: 0.000000042
+      output_cost_per_token: 0.00000012
+      max_output_tokens: 262144
+    litellm_params:
+      model: openrouter/mistralai/mistral-5-nano
+      api_key: os.environ/OPENROUTER_API_KEY
+
+  - model_name: foundation-glimmer
+    model_info:
+      input_cost_per_token: 0.0000003
+      output_cost_per_token: 0.0000012
+      max_output_tokens: 943718
+    litellm_params:
+      model: openrouter/meta/muse-glimmer-1.5
+      api_key: os.environ/OPENROUTER_API_KEY
 
   - model_name: isis/foundation-a-ultra
     litellm_params:
@@ -151,25 +233,6 @@ model_list:
         - location: message
           role: system
 
-  - model_name: osiris/foundation-o-air
-    litellm_params:
-      model: openai/gpt-6-luna
-      api_key: os.environ/OPENAI_API_KEY
-
-  - model_name: osiris/foundation-o-pro
-    litellm_params:
-      model: openai/gpt-6.1-terra
-      api_key: os.environ/OPENAI_API_KEY
-      max_budget: 20
-      budget_duration: 30d
-
-  - model_name: osiris/foundation-o-max
-    litellm_params:
-      model: openai/gpt-6.2-sol
-      api_key: os.environ/OPENAI_API_KEY
-      max_budget: 20
-      budget_duration: 30d
-
   - model_name: isis/foundation-o-ultra
     litellm_params:
       model: openai/gpt-6.2-astra
@@ -177,57 +240,31 @@ model_list:
       max_budget: 20
       budget_duration: 30d
 
-  - model_name: osiris/vision
+  - model_name: vision
     model_info:
       supports_vision: true
+      input_cost_per_token: 0.00000015
+      output_cost_per_token: 0.0000006
+      max_output_tokens: 16384
     litellm_params:
       model: openrouter/qwen/qwen3-vl-30b-a3b-instruct
       api_key: os.environ/OPENROUTER_API_KEY
 
-  - model_name: osiris/agentic
+  - model_name: vision-pro
+    model_info:
+      supports_vision: true
+      input_cost_per_token: 0.00000021
+      output_cost_per_token: 0.0000019
+      max_output_tokens: 235929
     litellm_params:
-      model: openai/mistralai/Mistral-Medium-3.5-128B
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
+      model: openrouter/qwen/qwen3-vl-235b-a22b-instruct
+      api_key: os.environ/OPENROUTER_API_KEY
 
-  - model_name: osiris/agentic-max
-    litellm_params:
-      model: openai/MiniMaxAI/MiniMax-M3
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-      reasoning_effort: low
-
-  - model_name: osiris/agentic-lite
-    litellm_params:
-      model: openai/Qwen/Qwen3.8-27B
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-      reasoning_effort: low
-
-  - model_name: osiris/reasoning
-    litellm_params:
-      model: openai/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-      reasoning_effort: low
-
-  - model_name: osiris/reasoning-max
-    litellm_params:
-      model: openai/openai/gpt-oss-120b
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-      reasoning_effort: low
-
-  - model_name: osiris/reasoning-lite
-    litellm_params:
-      model: openai/openai/gpt-oss-20b
-      api_base: https://api.featherless.ai/v1
-      api_key: os.environ/FEATHERLESS_API_KEY
-      reasoning_effort: low
-
-  - model_name: osiris/embedding
+  - model_name: embedding
     model_info:
       max_input_tokens: 8192
+      input_cost_per_token: 0.00000001
+      output_cost_per_token: 0
     litellm_params:
       model: openai/bge-m3
       api_base: http://100.64.0.19:8002/v1
@@ -235,7 +272,20 @@ model_list:
       timeout: 20
       max_retries: 0
 
-  - model_name: osiris/rerank
+  - model_name: embedding-pro
+    model_info:
+      input_cost_per_token: 0.00000006
+      output_cost_per_token: 0
+    litellm_params:
+      model: voyage/voyage-4
+      api_key: os.environ/VOYAGE_API_KEY
+      additional_drop_params: ["encoding_format"]
+
+  - model_name: rerank
+    model_info:
+      input_cost_per_token: 0.00000001
+      output_cost_per_token: 0
+      input_cost_per_query: 0.000001
     litellm_params:
       model: cohere/bge-reranker-v2-m3
       api_base: http://100.64.0.19:8001/v1/rerank
@@ -243,49 +293,35 @@ model_list:
       timeout: 30
       keep_alive: 5m
 
-  - model_name: voyage-4
-    litellm_params:
-      model: voyage/voyage-4
-      api_key: os.environ/VOYAGE_API_KEY
-
-  - model_name: voyage-4-large
-    litellm_params:
-      model: voyage/voyage-4-large
-      api_key: os.environ/VOYAGE_API_KEY
-
-  - model_name: voyage-rerank
+  - model_name: rerank-pro
+    model_info:
+      input_cost_per_token: 0.00000005
+      output_cost_per_token: 0
     litellm_params:
       model: voyage/rerank-3
       api_key: os.environ/VOYAGE_API_KEY
 
-  - model_name: osiris/embedding-pro
-    litellm_params:
-      model: voyage/voyage-4
-      api_key: os.environ/VOYAGE_API_KEY
-      additional_drop_params: ["encoding_format"]
-
-  - model_name: osiris/rerank-pro
-    litellm_params:
-      model: voyage/rerank-3
-      api_key: os.environ/VOYAGE_API_KEY
-
-  - model_name: osiris/decision
+  - model_name: decision
+    model_info:
+      input_cost_per_token: 0.00000001
+      output_cost_per_token: 0
     litellm_params:
       model: typesafe/T-Decision-1
       api_base: http://100.64.0.19:8003
       api_key: os.environ/OSIRIS_GEMMA_API_KEY
 
-  - model_name: osiris/decision-pro
+  - model_name: decision-pro
+    model_info:
+      input_cost_per_token: 0.000000042
+      output_cost_per_token: 0
     litellm_params:
       model: typesafe/jev-1.14.0
       api_key: os.environ/TYPESAFE_API_KEY
 
-  - model_name: osiris/rerank-qwen
+  - model_name: openrouter/*
     litellm_params:
-      model: cohere/qwen/qwen3-reranker-8b
-      api_base: https://openrouter.ai/api/v1/rerank
+      model: openrouter/*
       api_key: os.environ/OPENROUTER_API_KEY
-      timeout: 120
 
   - model_name: osiris/speech-tts
     litellm_params:
@@ -296,12 +332,6 @@ model_list:
   - model_name: osiris/speech-stt
     litellm_params:
       model: openai/parakeet-stt:tdt-0.6b-v3
-      api_base: http://vox-service.vox.svc.cluster.local:11435/v1
-      api_key: os.environ/VOX_API_KEY
-
-  - model_name: osiris/speech-clone
-    litellm_params:
-      model: openai/chatterbox-tts-turbo:0.1.7
       api_base: http://vox-service.vox.svc.cluster.local:11435/v1
       api_key: os.environ/VOX_API_KEY
 
@@ -334,8 +364,21 @@ general_settings:
 
 router_settings:
   model_group_alias:
-    osiris/foundation-pro: osiris/foundation-a-air
-    osiris/foundation-luna: osiris/foundation-o-air
+    osiris/foundation: foundation
+    osiris/foundation-a-air: foundation-haiku
+    osiris/foundation-a-pro: foundation-sonnet
+    osiris/foundation-a-max: foundation-opus
+    osiris/foundation-o-air: foundation-luna
+    osiris/foundation-o-pro: foundation-terra
+    osiris/foundation-o-max: foundation-sol
+    osiris/foundation-pro: foundation-haiku
+    osiris/foundation-luna: foundation-luna
+    osiris/embedding: embedding
+    osiris/embedding-pro: embedding-pro
+    osiris/rerank: rerank
+    osiris/rerank-pro: rerank-pro
+    osiris/decision: decision
+    osiris/decision-pro: decision-pro
   routing_strategy: latency-based-routing
   routing_strategy_args:
     ttl: 300
