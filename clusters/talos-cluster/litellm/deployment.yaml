@@ -19,6 +19,8 @@ spec:
       labels:
         app: litellm
     spec:
+      imagePullSecrets:
+        - name: zot-pull-secret
       initContainers:
         - name: init-db
           image: postgres:17@sha256:bac8128cd62a35471a1e97966861aa2ac88c8d2f408767a425ae70695a607c99
@@ -60,33 +62,9 @@ spec:
                 secretKeyRef:
                   name: litellm-secret
                   key: LITELLM_DB_PASSWORD
-        # The image ships no pip, so a throwaway venv installs the hash-locked isis SDK
-        # beside the image's own packages; PYTHONPATH puts it first.
-        - name: install-isis-sdk
-          image: ghcr.io/berriai/litellm-database:v1.108.10@sha256:ff0a4cb6aa43898d8ae5f3912b85bcb0b06340452bda1844a9ca1b1a4c393b5b
-          command:
-            - sh
-            - -c
-            - |
-              set -eu
-              /app/.venv/bin/python -m venv /tmp/installer
-              /tmp/installer/bin/pip install --no-cache-dir --no-deps --only-binary=:all: \
-                --require-hashes --target /isis-sdk -r /requirements/isis-requirements.txt
-          resources:
-            requests:
-              cpu: 100m
-              memory: 128Mi
-            limits:
-              cpu: 1000m
-              memory: 512Mi
-          volumeMounts:
-            - name: config
-              mountPath: /requirements
-            - name: isis-sdk
-              mountPath: /isis-sdk
       containers:
         - name: litellm
-          image: ghcr.io/berriai/litellm-database:v1.108.10@sha256:ff0a4cb6aa43898d8ae5f3912b85bcb0b06340452bda1844a9ca1b1a4c393b5b
+          image: zot.maix.ovh/litellm-isis:v1.108.10-isis0.1.0@sha256:8cc3ab0b65d9d03056cf7251bdd615f9bc349e260459ecd4e5ec93053241c77e
           imagePullPolicy: IfNotPresent
           args:
             - --config
@@ -159,8 +137,6 @@ spec:
                 secretKeyRef:
                   name: litellm-secret
                   key: CEREBRAS_API_KEY
-            - name: PYTHONPATH
-              value: /isis-sdk
             - name: ISIS_ISSUER
               value: https://isis.maix.ovh
             - name: ISIS_API_AUDIENCE
@@ -176,13 +152,11 @@ spec:
                 secretKeyRef:
                   name: litellm-oidc-secret
                   key: GENERIC_CLIENT_ID
-                  optional: true
             - name: GENERIC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: litellm-oidc-secret
                   key: GENERIC_CLIENT_SECRET
-                  optional: true
             - name: GENERIC_AUTHORIZATION_ENDPOINT
               value: https://isis.maix.ovh/oauth2/authorize
             - name: GENERIC_TOKEN_ENDPOINT
@@ -229,9 +203,6 @@ spec:
             - name: config
               mountPath: /app/isis_auth.py
               subPath: isis_auth.py
-            - name: isis-sdk
-              mountPath: /isis-sdk
-              readOnly: true
           livenessProbe:
             httpGet:
               path: /health/liveliness
@@ -286,5 +257,3 @@ spec:
         - name: tailscale-state
           persistentVolumeClaim:
             claimName: litellm-tailscale-state
-        - name: isis-sdk
-          emptyDir: {}

@@ -1,30 +1,31 @@
 """The checks on the deployed models: every catalogue name, its price, and the old names."""
 
 import json
-import sys
 import urllib.error
 import urllib.request
 
 import yaml
 
-import client
 import fake_isis
 import fake_provider
+import harness
+from isis_auth import MODEL_SCOPES
 
 CHAT_BODY = {"messages": [{"role": "user", "content": "hi"}]}
+QUESTIONS = {"q": {"type": "choice", "criteria": {"a": "x", "b": "y"}}}
 CALLS = {
     "embedding": ("/v1/embeddings", {"input": "hi"}),
     "rerank": ("/v1/rerank", {"query": "q", "documents": ["d"]}),
-    "decision": ("/v1/systemone", {"state": "s", "questions": {"q": {"type": "choice", "criteria": {"a": "x", "b": "y"}}}}),
+    "decision": ("/v1/systemone", {"state": "s", "questions": QUESTIONS}),
 }
 
 
 def call(name: str, bearer: str) -> tuple[int, float | None, str]:
     """Call ``name`` on the API its family uses; return the status, the priced cost and the body."""
     family = name.removeprefix("osiris/").removesuffix("-pro")
-    path, body = CALLS.get(family, (client.CHAT, CHAT_BODY))
+    path, body = CALLS.get(family, (harness.CHAT, CHAT_BODY))
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {bearer}"}
-    request = urllib.request.Request(client.PROXY + path, json.dumps({"model": name, **body}).encode(), headers)
+    request = urllib.request.Request(harness.PROXY + path, json.dumps({"model": name, **body}).encode(), headers)
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             cost = response.headers.get("x-litellm-response-cost")
@@ -47,54 +48,57 @@ def priced(name: str, got: tuple[int, float | None, str], expected: float) -> bo
     return status == 200 and cost is not None and abs(cost - expected) <= expected * 1e-6
 
 
+def granted(subject: str, scopes: str) -> str:
+    """Mint an access token for an app holding ``scopes``."""
+    return harness.token(harness.Identity(subject, scopes))
+
+
 def catalogue(models: dict) -> None:
-    names = [scope.removeprefix("ai:") for scope in _scopes() if scope != "ai:openrouter"]
-    client.check("every catalogue name is a configured model", all(name in models for name in names), names)
-    for name in names:
-        got = call(name, client.token(f"cat-{name}", f"ai:{name} ai:budget:1000"))
+    for scope, name in MODEL_SCOPES.items():
+        if scope == "ai:openrouter":
+            continue
+        got = call(name, granted(f"cat-{name}", f"{scope} ai:budget:1000"))
         expected = expected_cost(name, models[name])
-        client.check(f"ai:{name} calls {name} at {expected:.10f}", priced(name, got, expected), got)
-    wildcard = call("openrouter/some/model", client.token("cat-wild", "ai:openrouter ai:budget:1000"))
-    client.check("openrouter/* takes the cost OpenRouter reports", priced("", wildcard, fake_provider.WILDCARD_COST), wildcard)
+        harness.check(f"{scope} calls {name} at {expected:.10f}", priced(name, got, expected), got)
+    got = call("openrouter/some/model", granted("cat-wild", "ai:openrouter ai:budget:1000"))
+    passed = priced("", got, fake_provider.WILDCARD_COST)
+    harness.check("openrouter/* takes the cost OpenRouter reports", passed, got)
     for name in ("foundation-opus", "foundation-glimmer"):
-        got = call(name, client.token(f"five-{name}", f"ai:{name}"))
-        client.check(f"the default $5 budget admits {name} without max_tokens", got[0] == 200, got)
-
-
-def _scopes() -> list[str]:
-    source = open("/src/isis_auth.py").read()
-    block = source[source.index("CATALOGUE = (") : source.index("MODEL_SCOPES =")]
-    namespace: dict = {}
-    exec(block, namespace)
-    return [f"ai:{name}" for name in namespace["CATALOGUE"]] + ["ai:openrouter"]
+        got = call(name, granted(f"five-{name}", f"ai:{name}"))
+        harness.check(f"the default $5 budget admits {name} without max_tokens", got[0] == 200, got)
+    unmarked = "isis/foundation-a-ultra"
+    got = call(unmarked, granted("unmarked", f"ai:{unmarked}"))
+    harness.check("a model not marked isis_grantable cannot be granted", got[0] in (401, 403), got)
 
 
 def old_names(models: dict, aliases: dict) -> None:
     for old, new in aliases.items():
-        got = call(old, client.MASTER)
-        client.check(f"old name {old} still serves {new}", priced(new, got, expected_cost(new, models[new])), got)
+        got = call(old, harness.MASTER)
+        harness.check(f"old name {old} still serves {new}", priced(new, got, expected_cost(new, models[new])), got)
     for allowed, name in (("osiris/foundation", "osiris/foundation"), ("osiris/*", "osiris/embedding")):
-        _, text = client.request("/key/generate", {"models": [allowed]}, bearer=client.MASTER)
+        _, text = harness.request("/key/generate", {"models": [allowed]}, harness.bearer(harness.MASTER))
         got = call(name, json.loads(text)["key"])
-        client.check(f"a key limited to {allowed} calls {name}", got[0] == 200, got)
-    got = call("osiris/foundation-a-pro", client.token("old-name", "ai:foundation"))
-    client.check("an isis grant does not reach another model by its old name", got[0] in (401, 403), got)
-    for removed in ("osiris/agentic", "osiris/foundation-max", "osiris/rerank-qwen", "osiris/speech-clone"):
-        got = call(removed, client.MASTER)
-        client.check(f"removed name {removed} is gone", got[0] != 200, got)
+        harness.check(f"a key limited to {allowed} calls {name}", got[0] == 200, got)
+    got = call("osiris/foundation-a-pro", granted("old-name", "ai:foundation"))
+    harness.check("an isis grant does not reach another model by its old name", got[0] in (401, 403), got)
+    removed_names = (
+        "osiris/agentic", "osiris/foundation-max", "osiris/foundation-lite", "osiris/embedding-v3",
+        "osiris/rerank-qwen", "osiris/speech-clone",
+    )
+    for removed in removed_names:
+        got = call(removed, harness.MASTER)
+        harness.check(f"removed name {removed} is gone", got[0] != 200, got)
 
 
 def main() -> None:
-    client.wait_for_proxy()
+    harness.wait_for_proxy()
     fake_isis.serve()
     fake_provider.serve()
     config = yaml.safe_load(open("/t/conf/priced.yaml"))
     models = {model["model_name"]: model.get("model_info", {}) for model in config["model_list"]}
     catalogue(models)
     old_names(models, config["router_settings"]["model_group_alias"])
-    passed = sum(client.results)
-    print(f"== catalogue: {passed} passed, {len(client.results) - passed} failed")
-    sys.exit(0 if all(client.results) else 1)
+    harness.finish("catalogue")
 
 
 if __name__ == "__main__":

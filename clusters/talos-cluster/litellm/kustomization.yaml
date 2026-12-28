@@ -17,4 +17,3 @@ configMapGenerator:
     files:
       - config.yaml=config.yaml
       - isis_auth.py=isis_auth.py
-      - isis-requirements.txt=isis-requirements.txt

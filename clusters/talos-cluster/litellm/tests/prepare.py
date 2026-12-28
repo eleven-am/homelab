@@ -1,4 +1,4 @@
-"""Derive the test inputs from the deployed manifests: proxy configs, env files and install script.
+"""Derive the test inputs from the deployed manifests: proxy configs and env files.
 
 Usage: prepare.py <litellm manifests directory> <output directory>. ``config.yaml`` gets mocked,
 expensive models so budgets run out; ``priced.yaml`` keeps the deployed models and prices and only
@@ -21,11 +21,8 @@ REDIRECTED = {"https://isis.maix.ovh": "https://isis.test", "https://litellm.hor
 
 def main(source: pathlib.Path, output: pathlib.Path) -> None:
     deployment = yaml.safe_load((source / "deployment.yaml").read_text())
-    pod = deployment["spec"]["template"]["spec"]
-    install = next(c for c in pod["initContainers"] if c["name"] == "install-isis-sdk")
-    (output / "install.sh").write_text(install["command"][-1])
-
-    env = _literal_env(next(c for c in pod["containers"] if c["name"] == "litellm"))
+    containers = deployment["spec"]["template"]["spec"]["containers"]
+    env = _literal_env(next(c for c in containers if c["name"] == "litellm"))
     env |= {"GENERIC_CLIENT_ID": "litellm-test", "GENERIC_CLIENT_SECRET": "test-secret"}
     _write_env(output / "proxy.env", env)
     _write_env(output / "incomplete.env", {k: v for k, v in env.items() if k != "ISIS_ISSUER"})
@@ -43,6 +40,9 @@ def main(source: pathlib.Path, output: pathlib.Path) -> None:
     config["general_settings"].pop("pass_through_endpoints")
     config["general_settings"]["proxy_batch_write_at"] = 3
     (output / "config.yaml").write_text(yaml.safe_dump(config))
+    for model in config["model_list"]:
+        del model["model_info"]["isis_grantable"]
+    (output / "ungrantable.yaml").write_text(yaml.safe_dump(config))
 
 
 def _use_fake_provider(params: dict) -> None:
@@ -79,7 +79,7 @@ def _fake_model(name: str) -> dict:
             "input_cost_per_token": 0.1,
             "output_cost_per_token": 0.1,
         },
-        "model_info": {"max_output_tokens": 20},
+        "model_info": {"max_output_tokens": 20, "isis_grantable": True},
     }
 
 

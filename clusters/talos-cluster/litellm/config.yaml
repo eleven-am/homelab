@@ -92,6 +92,7 @@ model_list:
   # Self-hosted models carry a nominal $0.01 per million tokens so that budgets count them.
   - model_name: foundation
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.00000001
       output_cost_per_token: 0.00000001
       max_output_tokens: 16384
@@ -106,6 +107,7 @@ model_list:
 
   - model_name: foundation-haiku
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.0000001
       output_cost_per_token: 0.0000005
       cache_read_input_token_cost: 0.00000001
@@ -126,6 +128,7 @@ model_list:
 
   - model_name: foundation-sonnet
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000002
       output_cost_per_token: 0.00001
       cache_read_input_token_cost: 0.0000001
@@ -142,6 +145,7 @@ model_list:
 
   - model_name: foundation-opus
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000004
       output_cost_per_token: 0.00002
       cache_read_input_token_cost: 0.0000002
@@ -158,6 +162,7 @@ model_list:
 
   - model_name: foundation-luna
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.0000001
       output_cost_per_token: 0.0000005
       cache_read_input_token_cost: 0.00000001
@@ -173,6 +178,7 @@ model_list:
 
   - model_name: foundation-terra
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000005
       cache_read_input_token_cost: 0.00000005
@@ -190,6 +196,7 @@ model_list:
 
   - model_name: foundation-sol
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000002
       output_cost_per_token: 0.00001
       cache_read_input_token_cost: 0.0000001
@@ -207,6 +214,7 @@ model_list:
 
   - model_name: foundation-nano
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000000042
       output_cost_per_token: 0.00000012
       max_output_tokens: 262144
@@ -216,6 +224,7 @@ model_list:
 
   - model_name: foundation-glimmer
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.0000003
       output_cost_per_token: 0.0000012
       max_output_tokens: 943718
@@ -242,6 +251,7 @@ model_list:
 
   - model_name: vision
     model_info:
+      isis_grantable: true
       supports_vision: true
       input_cost_per_token: 0.00000015
       output_cost_per_token: 0.0000006
@@ -252,6 +262,7 @@ model_list:
 
   - model_name: vision-pro
     model_info:
+      isis_grantable: true
       supports_vision: true
       input_cost_per_token: 0.00000021
       output_cost_per_token: 0.0000019
@@ -262,6 +273,7 @@ model_list:
 
   - model_name: embedding
     model_info:
+      isis_grantable: true
       max_input_tokens: 8192
       input_cost_per_token: 0.00000001
       output_cost_per_token: 0
@@ -274,6 +286,7 @@ model_list:
 
   - model_name: embedding-pro
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.00000006
       output_cost_per_token: 0
     litellm_params:
@@ -283,6 +296,7 @@ model_list:
 
   - model_name: rerank
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.00000001
       output_cost_per_token: 0
       input_cost_per_query: 0.000001
@@ -295,6 +309,7 @@ model_list:
 
   - model_name: rerank-pro
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.00000005
       output_cost_per_token: 0
     litellm_params:
@@ -303,6 +318,7 @@ model_list:
 
   - model_name: decision
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.00000001
       output_cost_per_token: 0
     litellm_params:
@@ -312,6 +328,7 @@ model_list:
 
   - model_name: decision-pro
     model_info:
+      isis_grantable: true
       input_cost_per_token: 0.000000042
       output_cost_per_token: 0
     litellm_params:
@@ -319,6 +336,8 @@ model_list:
       api_key: os.environ/TYPESAFE_API_KEY
 
   - model_name: openrouter/*
+    model_info:
+      isis_grantable: true
     litellm_params:
       model: openrouter/*
       api_key: os.environ/OPENROUTER_API_KEY
@@ -379,6 +398,7 @@ router_settings:
     osiris/rerank-pro: rerank-pro
     osiris/decision: decision
     osiris/decision-pro: decision-pro
+    osiris/vision: vision
   routing_strategy: latency-based-routing
   routing_strategy_args:
     ttl: 300
