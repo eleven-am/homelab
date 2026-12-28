@@ -10,6 +10,7 @@ spec:
   hostnames:
     - "launchpad.maix.ovh"
     - "cr-frames.maix.ovh"
+    - "phoebe-client.maix.ovh"
   rules:
     - matches:
         - path:
