@@ -44,7 +44,7 @@ class Binding:
     origin: str = APP
 
 
-ADMIN = Identity("admin-app", groups=("litellm-admins",))
+ADMIN = Identity("admin-app", "ai:admin")
 
 
 def check(name: str, passed: bool, got: object = "") -> None:

@@ -91,8 +91,8 @@ def admin() -> None:
     routes = (("/model/info", None), ("/budget/new", "budget"), ("/customer/list", None), ("/key/generate", "key"))
     callers = (
         (ADMIN, True),
-        (Identity("scoped-app", f"ai:admin {RICH}"), False),
-        (Identity("other-group-app", RICH, ("other",)), False),
+        (Identity("group-only-app", RICH, ("litellm-admins",)), False),
+        (Identity("plain-app", f"ai:administrator {RICH}"), False),
     )
     for door in DOORS:
         for identity, is_admin in callers:

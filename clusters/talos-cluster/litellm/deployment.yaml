@@ -64,7 +64,7 @@ spec:
                   key: LITELLM_DB_PASSWORD
       containers:
         - name: litellm
-          image: zot.maix.ovh/litellm-isis:v1.108.10-isis0.1.0@sha256:8cc3ab0b65d9d03056cf7251bdd615f9bc349e260459ecd4e5ec93053241c77e
+          image: zot.maix.ovh/litellm-isis:v1.108.10-isis0.1.0@sha256:c5752c69fc6426072fe1c6795f857d79c1faf69a72031e49dcfb28da47fab00d
           imagePullPolicy: IfNotPresent
           args:
             - --config

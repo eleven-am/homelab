@@ -7,21 +7,21 @@ LiteLLM image: its wrapper is what accepts a ``str`` from a custom auth hook. Wi
 release changes it, ``sk-`` keys stop working.
 
 Scopes: ``ai:<model>`` grants a model that ``config.yaml`` marks ``isis_grantable`` (a wildcard
-``name/*`` is granted by ``ai:name``), and ``ai:budget:<usd>`` sets the monthly budget (the
-highest wins, otherwise ``DEFAULT_BUDGET_USD``). Models added only in the database are never
-grantable.
+``name/*`` is granted by ``ai:name``), ``ai:budget:<usd>`` sets the monthly budget (the highest
+wins, otherwise ``DEFAULT_BUDGET_USD``) and ``ai:admin`` makes a proxy admin of the API. Models
+added only in the database are never grantable.
 
-Admin is membership of an isis group, not a scope: the groups ``GENERIC_ROLE_MAPPINGS_ROLES``
-maps to ``proxy_admin``, the same setting the admin UI's sign-in uses.
-``GENERIC_ROLE_MAPPINGS_GROUP_CLAIM`` must stay ``groups``, the claim this hook reads.
+Admin is stated twice and both must name the same people, Roy only. On the API it is the
+``ai:admin`` scope, because permissions are isis scopes and an access token need not carry
+groups. In the admin UI it is the group ``GENERIC_ROLE_MAPPINGS_ROLES`` maps to ``proxy_admin``
+(``litellm-admins``), because LiteLLM's sign-in can only map a role from a claim of the person.
 
 Budgets are held by the LiteLLM customer ``isis:<subject>``. No request may name a customer with
 that prefix, so only an isis credential can spend from such a budget.
 
 The environment and ``config.yaml`` (beside this module) are read at import, and the proxy does
 not start when ``ISIS_ISSUER``, ``ISIS_API_AUDIENCE`` (audience of access tokens),
-``ISIS_PUBLIC_ORIGIN`` (origin the gate serves), the role mapping or the grantable models are
-missing.
+``ISIS_PUBLIC_ORIGIN`` (origin the gate serves) or the grantable models are missing.
 
 Limits: the replay memory is per process, so this needs one replica with one worker. The budget
 follows the credential presented, so an older, still valid token restores an older budget. The
@@ -31,7 +31,6 @@ with its internal parser: retest on every upgrade.
 
 from __future__ import annotations
 
-import ast
 import asyncio
 import os
 import re
@@ -52,6 +51,7 @@ from litellm.proxy.common_utils.timezone_utils import get_budget_reset_time
 
 ASSERTION_HEADER = "x-isis-assertion"
 SCOPE_PREFIX = "ai:"
+ADMIN_SCOPE = "ai:admin"
 BUDGET_SCOPE_PREFIX = "ai:budget:"
 BUDGET_AMOUNT = re.compile(r"\d{1,9}(\.\d{1,6})?")
 DEFAULT_BUDGET_USD = 5.0
@@ -79,7 +79,6 @@ def _grantable_models(config: Path) -> dict[str, str]:
 ISSUER_URL = os.environ["ISIS_ISSUER"]
 API_AUDIENCE = os.environ["ISIS_API_AUDIENCE"]
 PUBLIC_ORIGIN = os.environ["ISIS_PUBLIC_ORIGIN"]
-ADMIN_GROUPS = tuple(ast.literal_eval(os.environ["GENERIC_ROLE_MAPPINGS_ROLES"])["proxy_admin"])
 MODEL_SCOPES = _grantable_models(Path(__file__).with_name("config.yaml"))
 
 _discovery: asyncio.Future[tuple[AsyncGate, AsyncResource]] | None = None
@@ -242,7 +241,7 @@ def _budget_id(customer: str) -> str:
 def _litellm_identity(caller: Caller, budget: float) -> UserAPIKeyAuth:
     """Return LiteLLM's view of ``caller`` with a monthly ``budget`` in USD."""
     customer = CUSTOMER_PREFIX + caller.subject
-    admin = any(caller.has_group(group) for group in ADMIN_GROUPS)
+    admin = caller.has_scope(ADMIN_SCOPE)
     models = [MODEL_SCOPES[scope] for scope in caller.scopes if scope in MODEL_SCOPES]
     return UserAPIKeyAuth(
         api_key=customer,
