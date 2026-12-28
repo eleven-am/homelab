@@ -41,6 +41,9 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: vox
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: litellm
   to:
     - group: ""
       kind: Service

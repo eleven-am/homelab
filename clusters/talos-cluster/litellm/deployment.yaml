@@ -60,6 +60,30 @@ spec:
                 secretKeyRef:
                   name: litellm-secret
                   key: LITELLM_DB_PASSWORD
+        # The image ships no pip, so a throwaway venv installs the hash-locked isis SDK
+        # beside the image's own packages; PYTHONPATH puts it first.
+        - name: install-isis-sdk
+          image: ghcr.io/berriai/litellm-database:v1.108.10@sha256:ff0a4cb6aa43898d8ae5f3912b85bcb0b06340452bda1844a9ca1b1a4c393b5b
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              /app/.venv/bin/python -m venv /tmp/installer
+              /tmp/installer/bin/pip install --no-cache-dir --no-deps --only-binary=:all: \
+                --require-hashes --target /isis-sdk -r /requirements/isis-requirements.txt
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 1000m
+              memory: 512Mi
+          volumeMounts:
+            - name: config
+              mountPath: /requirements
+            - name: isis-sdk
+              mountPath: /isis-sdk
       containers:
         - name: litellm
           image: ghcr.io/berriai/litellm-database:v1.108.10@sha256:ff0a4cb6aa43898d8ae5f3912b85bcb0b06340452bda1844a9ca1b1a4c393b5b
@@ -140,6 +164,48 @@ spec:
                 secretKeyRef:
                   name: litellm-secret
                   key: CEREBRAS_API_KEY
+            - name: PYTHONPATH
+              value: /isis-sdk
+            - name: ISIS_ISSUER
+              value: https://isis.maix.ovh
+            - name: ISIS_API_AUDIENCE
+              value: https://ai.maix.ovh
+            - name: ISIS_PUBLIC_ORIGIN
+              value: https://ai.maix.ovh
+            # Admin UI sign-in runs on the private hostname: behind the gate on ai.maix.ovh
+            # the assertion, not the UI's session, decides who the caller is.
+            - name: PROXY_BASE_URL
+              value: https://litellm.horus.maix.ovh
+            - name: GENERIC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-oidc-secret
+                  key: GENERIC_CLIENT_ID
+                  optional: true
+            - name: GENERIC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: litellm-oidc-secret
+                  key: GENERIC_CLIENT_SECRET
+                  optional: true
+            - name: GENERIC_AUTHORIZATION_ENDPOINT
+              value: https://isis.maix.ovh/oauth2/authorize
+            - name: GENERIC_TOKEN_ENDPOINT
+              value: https://isis.maix.ovh/oauth2/token
+            - name: GENERIC_USERINFO_ENDPOINT
+              value: https://isis.maix.ovh/oauth2/userinfo
+            - name: GENERIC_CLIENT_USE_PKCE
+              value: "true"
+            - name: GENERIC_SCOPE
+              value: openid profile email groups
+            - name: GENERIC_USER_ID_ATTRIBUTE
+              value: sub
+            - name: GENERIC_ROLE_MAPPINGS_GROUP_CLAIM
+              value: groups
+            - name: GENERIC_ROLE_MAPPINGS_ROLES
+              value: "{'proxy_admin': ['litellm-admins']}"
+            - name: GENERIC_ROLE_MAPPINGS_DEFAULT_ROLE
+              value: internal_user_viewer
             - name: STORE_MODEL_IN_DB
               value: "True"
             - name: HTTP_PROXY
@@ -151,9 +217,9 @@ spec:
             - name: https_proxy
               value: http://127.0.0.1:1055
             - name: NO_PROXY
-              value: 127.0.0.1,localhost,.svc,.svc.cluster.local,.cluster.local,postgres-service.postgres.svc.cluster.local,.anthropic.com,.openai.com,.chatgpt.com,.googleapis.com,.google.com
+              value: 127.0.0.1,localhost,.svc,.svc.cluster.local,.cluster.local,postgres-service.postgres.svc.cluster.local,.anthropic.com,.openai.com,.chatgpt.com,.googleapis.com,.google.com,isis.maix.ovh
             - name: no_proxy
-              value: 127.0.0.1,localhost,.svc,.svc.cluster.local,.cluster.local,postgres-service.postgres.svc.cluster.local,.anthropic.com,.openai.com,.chatgpt.com,.googleapis.com,.google.com
+              value: 127.0.0.1,localhost,.svc,.svc.cluster.local,.cluster.local,postgres-service.postgres.svc.cluster.local,.anthropic.com,.openai.com,.chatgpt.com,.googleapis.com,.google.com,isis.maix.ovh
           resources:
             requests:
               cpu: 200m
@@ -165,6 +231,12 @@ spec:
             - name: config
               mountPath: /app/config.yaml
               subPath: config.yaml
+            - name: config
+              mountPath: /app/isis_auth.py
+              subPath: isis_auth.py
+            - name: isis-sdk
+              mountPath: /isis-sdk
+              readOnly: true
           livenessProbe:
             httpGet:
               path: /health/liveliness
@@ -219,3 +291,5 @@ spec:
         - name: tailscale-state
           persistentVolumeClaim:
             claimName: litellm-tailscale-state
+        - name: isis-sdk
+          emptyDir: {}

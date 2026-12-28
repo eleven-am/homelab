@@ -9,7 +9,12 @@ resources:
   - deployment.yaml
   - service.yaml
   - httpRoute.yaml
+  - public-httpRoute.yaml
+  - securityPolicy.yaml
+  - oidc-infisical-secret.yaml
 configMapGenerator:
   - name: litellm-config
     files:
       - config.yaml=config.yaml
+      - isis_auth.py=isis_auth.py
+      - isis-requirements.txt=isis-requirements.txt
