@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nabu
-          image: ghcr.io/eleven-am/nabu:0.3.2@sha256:df1a0d4bcea218621f376188d2c34d0d5196e8fcb817ecdf9e817806175c70a7
+          image: ghcr.io/eleven-am/nabu:1a14e2b@sha256:952797befd62c67850a0d60451804bbb836168cd9f14ec8201e89e74397641d9
           ports:
             - name: http
               containerPort: 8080
@@ -60,10 +60,8 @@ spec:
               value: "isis-assertion+jwt"
             - name: NABU_PROXY_SIGN_OUT_URL
               value: "https://nabu.horus.maix.ovh/.isis/sign-out"
-            - name: NABU_AUTH_REQUIRED_GROUP
-              value: "nabu-users"
-            - name: NABU_AUTH_ADMIN_GROUP
-              value: "nabu-admins"
+            - name: NABU_BROWSER_ADMIN_SCOPE
+              value: "nabu:browser.admin"
             - name: NABU_SECRET_KEY
               valueFrom:
                 secretKeyRef:
