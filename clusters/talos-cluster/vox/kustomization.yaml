@@ -4,7 +4,7 @@ resources:
   - namespace.yaml
   - infisical-secret.yaml
   - pvc.yaml
-  - rust-deployment.yaml
-  - rust-service.yaml
-  - rust-httpRoute.yaml
-  - rust-securityPolicy.yaml
+  - deployment.yaml
+  - service.yaml
+  - httpRoute.yaml
+  - securityPolicy.yaml

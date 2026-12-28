@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: vox-rust
+  name: vox
   namespace: vox
   labels:
-    app: vox-rust
+    app: vox
 spec:
   replicas: 1
   strategy:
     type: Recreate
   selector:
     matchLabels:
-      app: vox-rust
+      app: vox
   template:
     metadata:
       labels:
-        app: vox-rust
+        app: vox
     spec:
       runtimeClassName: nvidia
       terminationGracePeriodSeconds: 60
@@ -36,7 +36,7 @@ spec:
               cpu: 100m
               memory: 128Mi
           volumeMounts:
-            - name: vox-rust-data
+            - name: vox-data
               mountPath: /home/vox/.vox
       containers:
         - name: vox
@@ -54,7 +54,7 @@ spec:
             - name: VOX_DEVICE
               value: cuda
             - name: VOX_CHATTERBOX_IDLE_SECONDS
-              value: "300"
+              value: "0"
             - name: VOX_CHATTERBOX_MIN_FREE_VRAM_MIB
               value: "3000"
             - name: VOX_RTC_STUN_URLS
@@ -89,7 +89,7 @@ spec:
               memory: 12Gi
               nvidia.com/gpu: "1"
           volumeMounts:
-            - name: vox-rust-data
+            - name: vox-data
               mountPath: /home/vox/.vox
           startupProbe:
             httpGet:
@@ -112,6 +112,6 @@ spec:
             timeoutSeconds: 10
             failureThreshold: 20
       volumes:
-        - name: vox-rust-data
+        - name: vox-data
           persistentVolumeClaim:
-            claimName: vox-rust-data
+            claimName: vox-data
