@@ -13,6 +13,7 @@ from isis_sdk.testing import FakeIssuer
 
 ISSUER = FakeIssuer(url="https://isis.test")
 signed_in: dict = {}
+discovery_agents: list[str] = []  # User-Agent of every discovery and key request
 _challenges: dict[str, str] = {}
 
 
@@ -36,6 +37,8 @@ class _Handler(BaseHTTPRequestHandler):
             return self._authorize(query)
         if url.path == "/oauth2/userinfo":
             return self._send(200, json.dumps(signed_in).encode())
+        if url.path.startswith("/.well-known/"):
+            discovery_agents.append(self.headers.get("User-Agent", ""))
         response = ISSUER.fetcher()(ISSUER.url + url.path)
         self._send(response.status, response.body)
 

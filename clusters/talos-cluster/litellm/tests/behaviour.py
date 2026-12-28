@@ -170,6 +170,13 @@ def forged_customers() -> None:
     check("a body user cannot move an isis app's spend elsewhere", status != 200, (status, record))
 
 
+def discovery_identifies_itself() -> None:
+    """The CDN in front of the real isis answers 403 to urllib's default User-Agent."""
+    agents = fake_isis.discovery_agents
+    passed = len(agents) >= 2 and not any(agent.startswith("Python-urllib") for agent in agents)
+    check("discovery and key requests do not send Python-urllib's User-Agent", passed, agents)
+
+
 def concurrent_first_requests() -> None:
     with ThreadPoolExecutor(8) as pool:
         statuses = list(pool.map(lambda _: via_bearer(Identity("burst-app", RICH)), range(8)))
@@ -222,7 +229,9 @@ def main() -> None:
     wait_for_proxy()
     outage()
     fake_isis.serve()
-    for group in (scopes_and_doors, budgets, admin, refusals, forged_customers, concurrent_first_requests, admin_ui):
+    groups = (scopes_and_doors, discovery_identifies_itself, budgets, admin, refusals, forged_customers,
+              concurrent_first_requests, admin_ui)
+    for group in groups:
         group()
     finish("behaviour")
 
