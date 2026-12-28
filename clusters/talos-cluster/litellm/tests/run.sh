@@ -31,6 +31,12 @@ versions() {
     'import importlib.metadata as m; print(m.version("cryptography"), m.version("pyjwt"))'
 }
 
+requirement_complaints() {
+  docker run --rm --name "$NAME-step" --network none --entrypoint sh "$1" -c \
+    '/app/.venv/bin/python -m venv /tmp/v &&
+     /tmp/v/bin/pip --disable-pip-version-check --python /app/.venv/bin/python check || true'
+}
+
 failed=0
 report() {
   if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; failed=1; fi
@@ -41,6 +47,9 @@ bash "$SRC/image/build.sh" "$IMAGE" "$WORK/build.json" >/dev/null 2>&1
 grep -o '"containerimage.digest": *"[^"]*"' "$WORK/build.json"
 kept=0; [ "$(versions "$IMAGE")" = "$(versions "$BASE")" ] || kept=1
 report "$kept" "the image keeps LiteLLM's own cryptography and PyJWT ($(versions "$IMAGE"))"
+complaints=$(requirement_complaints "$IMAGE")
+added=0; [ "$complaints" = "$(requirement_complaints "$BASE")" ] || added=1
+report "$added" "pip check says nothing the base image does not already say: $complaints"
 
 chmod 755 "$WORK"
 mkdir "$WORK/conf"

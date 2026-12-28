@@ -1,1 +1,1 @@
-isis-sdk==0.1.0 --hash=sha256:08bfbd2560cda9fd410de41094196071070af34b1df48054c3e826cdbe8198d9
+isis-sdk==0.1.1 --hash=sha256:f0658860bf1fab6aae90ff6cd6d5a4b9e2ec52ac1b1563a4e95dc49933d6ac12
