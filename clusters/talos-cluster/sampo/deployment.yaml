@@ -4,7 +4,7 @@ metadata:
   name: sampo
   namespace: sampo
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -137,7 +137,7 @@ spec:
             - name: tmp
               mountPath: /tmp
         - name: migrate
-          image: zot.maix.ovh/sampo-migrate:v0.1.7@sha256:7c84b57507406ade4e22a05044271f5f7f9c8f577131d38dcf607b0456c80cd5
+          image: zot.maix.ovh/sampo-migrate:v0.1.8@sha256:c0fecf2b74103ed8aec2a27f34863b7bd65e3f973ed875428c45d0a936331b25
           env:
             - name: DB_USER
               valueFrom:
@@ -163,7 +163,7 @@ spec:
               drop: ["ALL"]
       containers:
         - name: sampo
-          image: zot.maix.ovh/sampo:v0.1.7@sha256:9662cd6923f96a1033b22669175d3f2b8961223f0f6f18cc94fb33290026de83
+          image: zot.maix.ovh/sampo:v0.1.8@sha256:d647eec9b36b6de23cea21cea12fca62d682e9925ba03ed16e56f08726a37b19
           ports:
             - name: http
               containerPort: 8080
