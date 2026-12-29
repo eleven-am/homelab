@@ -40,7 +40,7 @@ spec:
               mountPath: /home/vox/.vox
       containers:
         - name: vox
-          image: zot.maix.ovh/vox:0.1.6-rust-bundled@sha256:6c019c87dcae41208b7311bbaf690ce5741aa3ab2d1e37ec663b58b80f2e71ec
+          image: zot.maix.ovh/vox:0.1.7@sha256:bbf64da12db742d35a7252e78676f028b72db1c26b1e9264460ad0d6d61d322e
           imagePullPolicy: IfNotPresent
           args:
             - serve
