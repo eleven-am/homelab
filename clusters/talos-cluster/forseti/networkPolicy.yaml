@@ -41,6 +41,16 @@ spec:
     - to:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: vox
+          podSelector:
+            matchLabels:
+              app: vox
+      ports:
+        - protocol: TCP
+          port: 11435
+    - to:
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: docling
       ports:
         - protocol: TCP
