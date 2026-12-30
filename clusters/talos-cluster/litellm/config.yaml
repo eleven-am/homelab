@@ -115,6 +115,7 @@ model_list:
       model: openai/gemma4:12b
       api_base: http://ollama-service.ollama.svc.cluster.local:11434/v1
       api_key: ollama
+      reasoning_effort: none
       timeout: 300
       stream_timeout: 300
       max_retries: 0
