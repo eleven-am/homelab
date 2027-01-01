@@ -18,7 +18,7 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: vela
-          image: zot.maix.ovh/vela:v0.0.74@sha256:895fcf453d9e43b1fb7d0b68de45c1aee8f082edf34de7c09616be1d8611b629
+          image: zot.maix.ovh/vela:v0.0.75@sha256:e98950c7b64c0d2feea1a74c1542e3bd7209870d7bb86fdd821d5b50ff142c5f
           resources:
             requests:
               memory: "1Gi"
