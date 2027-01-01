@@ -25,7 +25,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: readable
-          image: zot.maix.ovh/readable:v0.0.110@sha256:9e70650da6a3a8f89cf6277777b2da7057c7dca425974b074e4057769063a1d9
+          image: zot.maix.ovh/readable:v0.0.109@sha256:41e2a989cf7d7664e0416636a03ea78de0d549c66a79f9f058fb271550beff30
           securityContext:
             allowPrivilegeEscalation: false
           ports:
@@ -50,28 +50,6 @@ spec:
               value: "10.244.0.0/16"
             - name: ISIS_SOCKET_LIFETIME
               value: "10m"
-            - name: ISIS_SERVICE_ISSUER
-              value: "https://isis.maix.ovh"
-            - name: ISIS_SERVICE_CLIENT_ID
-              value: "svc_dd227393-1607-44f4-99fc-086f0ee2ceb8"
-            - name: ISIS_SERVICE_KEY_ID
-              value: "readable-es256-01"
-            - name: ISIS_SERVICE_KEY_FILE
-              value: "/run/secrets/readable-isis/private-key.pem"
-            - name: LITELLM_URL
-              value: "http://litellm-service.litellm.svc.cluster.local:4000"
-            - name: LITELLM_RESOURCE
-              value: "https://ai.maix.ovh"
-            - name: FORSETI_URL
-              value: "http://forseti.forseti.svc.cluster.local:3000"
-            - name: FORSETI_RESOURCE
-              value: "https://forseti.horus.maix.ovh/api/v1"
-            - name: FORSETI_SCOPE
-              value: "forseti:api.browse"
-            - name: VOX_URL
-              value: "http://vox-service.vox.svc.cluster.local:9090"
-            - name: VOX_RESOURCE
-              value: "https://vox.horus.maix.ovh"
           resources:
             requests:
               cpu: 100m
@@ -97,9 +75,6 @@ spec:
             - name: settings-key
               mountPath: /run/secrets/readable
               readOnly: true
-            - name: isis-key
-              mountPath: /run/secrets/readable-isis
-              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -110,11 +85,4 @@ spec:
             items:
               - key: READABLE_SETTINGS_KEY
                 path: settings.key
-            defaultMode: 0440
-        - name: isis-key
-          secret:
-            secretName: readable-isis-key
-            items:
-              - key: private-key.pem
-                path: private-key.pem
             defaultMode: 0440
