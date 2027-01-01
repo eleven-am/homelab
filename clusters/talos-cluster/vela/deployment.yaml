@@ -18,7 +18,7 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: vela
-          image: zot.maix.ovh/vela:v0.0.75@sha256:e98950c7b64c0d2feea1a74c1542e3bd7209870d7bb86fdd821d5b50ff142c5f
+          image: zot.maix.ovh/vela:v0.0.76@sha256:6ebbfc5744563101f7e18367c6ee1488ae84129481bcac6598701ba8d58a0d88
           resources:
             requests:
               memory: "1Gi"
@@ -70,27 +70,16 @@ spec:
               value: compute,utility,video
             - name: LD_LIBRARY_PATH
               value: /usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/glibc/usr/lib
-            - name: LITELLM_BASE_URL
-              value: http://litellm-service.litellm.svc.cluster.local:4000/v1
-            - name: LITELLM_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: vela-secret
-                  key: LITELLM_API_KEY
-            - name: STT_MODEL
-              value: osiris/speech-stt
-            - name: EMBEDDING_MODEL
-              value: osiris/embedding
-            - name: LLM_MODEL
-              value: osiris/foundation
-            - name: VOX_HTTP_BASE
-              value: http://vox-service.vox.svc.cluster.local:11435
-            - name: VOX_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: vela-secret
-                  key: VOX_API_KEY
+            - name: VELA_ISIS_CLIENT_ID
+              value: svc_c1225947-d6cb-4aab-9968-f8e288165ef7
+            - name: VELA_ISIS_KEY_ID
+              value: vela-es256-01
+            - name: VELA_ISIS_PRIVATE_KEY_FILE
+              value: /run/secrets/vela-isis/key.pem
           volumeMounts:
+            - name: isis-key
+              mountPath: /run/secrets/vela-isis
+              readOnly: true
             - name: videos
               mountPath: /library
               subPath: royossai/Private/Videos
@@ -122,6 +111,10 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
       volumes:
+        - name: isis-key
+          secret:
+            secretName: vela-isis-key
+            defaultMode: 0440
         - name: videos
           persistentVolumeClaim:
             claimName: vela-data
